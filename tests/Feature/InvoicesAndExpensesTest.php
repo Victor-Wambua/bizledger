@@ -1,10 +1,13 @@
 <?php
 
+use App\Exceptions\ForbiddenAction;
+use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\Receipt;
 use App\Services\ExpenseService;
 use App\Services\InvoiceService;
+use App\Tenancy\CurrentBusiness;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,7 +32,7 @@ it('creates invoices as drafts with sequential numbers and exact totals', functi
     $a = $this->inv->create('Acme', '2026-11-01', '2026-11-15', [['description' => 'A', 'quantity' => 3, 'unit_minor' => 3333], ['description' => 'B', 'unit_minor' => 1]]);
     $b = $this->inv->create('Acme', '2026-11-01', '2026-11-15', [['description' => 'A', 'unit_minor' => 100]]);
     expect($a->number)->toBe('INV-1001')->and($b->number)->toBe('INV-1002')->and($a->total_minor)->toBe(10000)->and($a->status)->toBe('draft')
-        ->and($a->outstandingMinor())->toBe(0)->and(\App\Models\Customer::count())->toBe(1);
+        ->and($a->outstandingMinor())->toBe(0)->and(Customer::count())->toBe(1);
 });
 
 it('validates invoice input', function (array $args) {
@@ -66,7 +69,7 @@ it('voiding needs a reason, is blocked when paid, and never deletes', function (
 });
 
 it('builds a customer statement with running balance incl. a reversed payment', function () {
-    $c = \App\Models\Customer::create(['name' => 'Acme']);
+    $c = Customer::create(['name' => 'Acme']);
     $a = $this->inv->send($this->inv->create($c, '2026-11-01', '2026-11-15', [['description' => 'x', 'unit_minor' => 10000]]));
     $b = $this->inv->send($this->inv->create($c, '2026-11-05', '2026-11-20', [['description' => 'y', 'unit_minor' => 5000]]));
     $t = tx('2026-11-10', 4000, 'pay');
@@ -80,7 +83,7 @@ it('builds a customer statement with running balance incl. a reversed payment', 
 
 it('only people with invoice permission can create invoices; viewers cannot', function () {
     actAs(member($this->biz, 'viewer'), $this->biz);
-    expect(fn () => $this->inv->create('X', '2026-11-01', '2026-11-02', [['description' => 'x', 'unit_minor' => 1]]))->toThrow(\App\Exceptions\ForbiddenAction::class);
+    expect(fn () => $this->inv->create('X', '2026-11-01', '2026-11-02', [['description' => 'x', 'unit_minor' => 1]]))->toThrow(ForbiddenAction::class);
     actAs(member($this->biz, 'bookkeeper'), $this->biz);
     expect($this->inv->create('X', '2026-11-01', '2026-11-02', [['description' => 'x', 'unit_minor' => 1]]))->toBeInstanceOf(Invoice::class);
 });
@@ -140,7 +143,7 @@ it('serves receipts only to members through an authorised route, never publicly'
     $e = app(ExpenseService::class)->create('Shell', '2026-11-04', 100, cat('Rent')->id, null, pngUpload());
     $r = Receipt::first();
     $url = route('receipts.show', [$this->biz, $r]);
-    app(\App\Tenancy\CurrentBusiness::class)->clear();
+    app(CurrentBusiness::class)->clear();
     $this->actingAs($this->owner)->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
     app('auth')->forgetGuards();
     $this->get($url)->assertRedirect('/login');

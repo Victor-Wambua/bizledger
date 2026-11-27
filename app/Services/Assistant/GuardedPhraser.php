@@ -30,6 +30,6 @@ class GuardedPhraser implements Phraser
         $n = array_unique(array_map(fn ($x) => str_replace(',', '', $x), $m[0]));
         sort($n);
 
-        return array_values($n);
+        return $n;
     }
 }

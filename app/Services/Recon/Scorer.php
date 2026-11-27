@@ -5,6 +5,7 @@ namespace App\Services\Recon;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\Transaction;
+use App\Services\Categoriser;
 
 /**
  * Pure scoring functions with explainable breakdowns. Weights are documented in
@@ -100,7 +101,7 @@ class Scorer
         $parts[] = $t->amount_minor === $o->amount_minor ? self::c('amount', 'Identical amount', 40, 40, 'ok', '') : self::c('amount', 'Different amount', 0, 40, 'bad', '');
         $d = (int) abs($t->posted_on->diffInDays($o->posted_on, false));
         $parts[] = $d === 0 ? self::c('date', 'Same day', 25, 25, 'warn', '') : self::c('date', "{$d} day(s) apart", 0, 25, 'bad', '');
-        $same = Scorer::norm(\App\Services\Categoriser::signature($t->description)) === Scorer::norm(\App\Services\Categoriser::signature($o->description));
+        $same = Scorer::norm(Categoriser::signature($t->description)) === Scorer::norm(Categoriser::signature($o->description));
         $parts[] = $same ? self::c('name', 'Same payee text', 25, 25, 'warn', '') : self::c('name', 'Different payee text', 0, 25, 'bad', '');
         $parts[] = $t->reference !== $o->reference ? self::c('reference', 'Different receipt references (so not an identical row)', 10, 10, 'warn', 'Could still be a genuine second payment') : self::c('reference', 'Same reference', 0, 10, 'bad', '');
 

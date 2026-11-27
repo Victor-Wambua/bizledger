@@ -17,7 +17,9 @@ class ResolveBusiness
             return redirect()->guest(route('login'));
         }
         $business = $user->businesses()->where('businesses.id', $request->route('business'))->first();
-        abort_unless($business, 404);
+        if ($business === null) {
+            abort(404);
+        }
         $cur = app(CurrentBusiness::class);
         $cur->set(Business::find($business->id), $user, $business->pivot->role);
         $request->route()->setParameter('business', $cur->business());

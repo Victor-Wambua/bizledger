@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\TransactionController;
 use App\Models\Account;
 use App\Models\Invoice;
-use App\Models\Transaction;
 use App\Services\Assistant\AssistantEngine;
 use App\Services\InvoiceService;
 use App\Services\Reports\ReportService;
@@ -36,7 +36,7 @@ class V1Controller extends Controller
     {
         $this->need('transactions.view');
         $r->validate(['from' => 'nullable|date', 'to' => 'nullable|date', 'per_page' => 'nullable|integer|between:1,200']);
-        $p = \App\Http\Controllers\TransactionController::filtered($r)->paginate((int) $r->query('per_page', 50));
+        $p = TransactionController::filtered($r)->paginate((int) $r->query('per_page', 50));
 
         return ['data' => collect($p->items())->map(fn ($t) => ['id' => $t->id, 'date' => $t->posted_on->toDateString(), 'account_id' => $t->account_id, 'description' => $t->description, 'reference' => $t->reference, 'amount_minor' => $t->amount_minor, 'currency' => $t->currency, 'category' => $t->category?->name, 'reconciliation' => $t->recon_state, 'origin' => $t->origin]), 'meta' => ['page' => $p->currentPage(), 'per_page' => $p->perPage(), 'total' => $p->total()]];
     }

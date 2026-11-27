@@ -4,9 +4,17 @@ namespace App\Models;
 
 use App\Tenancy\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use LogicException;
 
 /** Append-only audit trail. Updates and deletes are refused. */
+/**
+ * @property int $id
+ * @property Carbon $created_at
+ * @property string $action
+ * @property-read User|null $user
+ */
 class AuditLog extends Model
 {
     use BelongsToBusiness;
@@ -26,7 +34,7 @@ class AuditLog extends Model
         static::deleting(fn () => throw new LogicException('Audit log is append-only'));
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class)->withoutGlobalScopes();
     }

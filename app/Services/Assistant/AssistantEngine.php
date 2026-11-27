@@ -95,6 +95,7 @@ class AssistantEngine
             'increases' => $this->increases($from, $to, $label),
             'owed' => $this->owed($today),
             'cash' => $this->cash($today),
+            default => $this->refuse('Unsupported question.'),
         };
 
         return new AssistantAnswer($a->supported, $a->intent, $this->phraser->rephrase($a->sentence, $a->figures), $a->queries, $a->rows, $a->figures, $a->note, $a->period);

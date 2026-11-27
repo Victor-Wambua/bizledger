@@ -37,7 +37,7 @@ class ReconciliationService
         $matchedExpenseIds = ReconciliationMatch::where('target_type', 'expense')->where('state', 'confirmed')->pluck('target_id')->flip();
         $moved = 0;
         $auto = 0;
-        $catKinds = \App\Models\Category::pluck('kind', 'id')->all();
+        $catKinds = Category::pluck('kind', 'id')->all();
         $now = now()->toDateTimeString();
         $skip = ReconciliationMatch::whereIn('state', ['proposed', 'pending_approval', 'rejected'])->pluck('transaction_id')->flip();
         // same account + amount + date buckets for duplicate detection (in memory)

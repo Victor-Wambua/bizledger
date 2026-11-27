@@ -15,7 +15,7 @@ class InvoiceService
 {
     public function __construct(private AuditService $audit, private PeriodService $periods, private CurrentBusiness $cur) {}
 
-    /** @param array<int,array{description:string,quantity?:int,unit_minor:int}> $items */
+    /** @param array<int,array<string,mixed>> $items */
     public function create(Customer|string $customer, string $issue, string $due, array $items, ?string $notes = null): Invoice
     {
         $this->must('invoices.manage');

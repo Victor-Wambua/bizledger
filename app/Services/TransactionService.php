@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ForbiddenAction;
 use App\Models\Account;
 use App\Models\Category;
+use App\Models\PaymentAllocation;
 use App\Models\Transaction;
 use App\Tenancy\CurrentBusiness;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +77,7 @@ class TransactionService
         if ($t->isReversed()) {
             throw new InvalidArgumentException('Transaction is already reversed.');
         }
-        if ((int) \App\Models\PaymentAllocation::where('transaction_id', $t->id)->sum('amount_minor') !== 0) {
+        if ((int) PaymentAllocation::where('transaction_id', $t->id)->sum('amount_minor') !== 0) {
             throw new InvalidArgumentException('This payment is allocated to an invoice. Undo the match first.');
         }
         $date = $postedOn ?? now()->toDateString();

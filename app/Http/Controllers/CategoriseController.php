@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Services\AuditService;
 use App\Services\Categoriser;
 use App\Services\PeriodService;
-use App\Services\AuditService;
 use Illuminate\Http\Request;
 
 class CategoriseController extends Controller

@@ -1,5 +1,7 @@
 <?php
 
+use App\Exceptions\DomainError;
+use App\Exceptions\ForbiddenAction;
 use App\Models\ImportBatch;
 use App\Models\Transaction;
 use App\Services\Import\FileReader;
@@ -87,15 +89,15 @@ it('supports a user-defined mapping profile for an unknown layout', function () 
 });
 
 it('explains an unrecognised layout and a mapping that names missing columns', function () {
-    expect(fn () => $this->engine->import(acct('Bank'), tf("a,b,c\n1,2,3\n"), 'o.csv'))->toThrow(\App\Exceptions\DomainError::class, 'Could not recognise');
+    expect(fn () => $this->engine->import(acct('Bank'), tf("a,b,c\n1,2,3\n"), 'o.csv'))->toThrow(DomainError::class, 'Could not recognise');
     $m = ['date' => ['column' => 'Nope', 'formats' => ['Y-m-d']], 'description' => 'Memo', 'amount' => ['mode' => 'signed', 'column' => 'Amt']];
-    expect(fn () => $this->engine->import(acct('Bank'), tf("Memo\nx\n"), 'o.csv', null, $m))->toThrow(\App\Exceptions\DomainError::class, 'not found');
+    expect(fn () => $this->engine->import(acct('Bank'), tf("Memo\nx\n"), 'o.csv', null, $m))->toThrow(DomainError::class, 'not found');
 });
 
 it('rejects PDFs honestly, other types, empty and oversize files', function () {
-    expect(fn () => FileReader::read(tf("%PDF-1.4\nxxx", 'pdf'), 'a.pdf'))->toThrow(\App\Exceptions\DomainError::class, 'PDF statements are not supported');
-    expect(fn () => FileReader::read(tf('x', 'exe'), 'a.exe'))->toThrow(\App\Exceptions\DomainError::class, 'Unsupported');
-    expect(fn () => FileReader::read(tf('', 'csv'), 'a.csv'))->toThrow(\App\Exceptions\DomainError::class, 'empty');
+    expect(fn () => FileReader::read(tf("%PDF-1.4\nxxx", 'pdf'), 'a.pdf'))->toThrow(DomainError::class, 'PDF statements are not supported');
+    expect(fn () => FileReader::read(tf('x', 'exe'), 'a.exe'))->toThrow(DomainError::class, 'Unsupported');
+    expect(fn () => FileReader::read(tf('', 'csv'), 'a.csv'))->toThrow(DomainError::class, 'empty');
 });
 
 it('parses amount notations found in statements', function () {
@@ -122,6 +124,6 @@ it('round-trips every generator format through the engine (bulk property)', func
 
 it('requires the import permission', function () {
     actAs(member($this->biz, 'viewer'), $this->biz);
-    expect(fn () => $this->engine->import(acct('Bank'), resource_path('samples/bank-debit-credit.csv'), 'b.csv'))->toThrow(\App\Exceptions\ForbiddenAction::class);
+    expect(fn () => $this->engine->import(acct('Bank'), resource_path('samples/bank-debit-credit.csv'), 'b.csv'))->toThrow(ForbiddenAction::class);
     expect(ImportBatch::count())->toBe(0);
 });

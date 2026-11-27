@@ -7,6 +7,7 @@ use App\Models\Expense;
 use App\Models\Receipt;
 use App\Models\ReconciliationMatch;
 use App\Services\ExpenseService;
+use App\Tenancy\CurrentBusiness;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,7 +27,7 @@ class ExpenseController extends Controller
         $cat = Category::findOrFail($d['category_id']);
         $svc->create($d['vendor'], $d['expense_date'], $this->money($d['amount']), $cat->id, $d['notes'] ?? null, $r->file('receipt'));
 
-        return redirect()->route('expenses.index', app(\App\Tenancy\CurrentBusiness::class)->business())->with('ok', 'Expense saved'.($r->hasFile('receipt') ? ' with its receipt.' : '.'));
+        return redirect()->route('expenses.index', app(CurrentBusiness::class)->business())->with('ok', 'Expense saved'.($r->hasFile('receipt') ? ' with its receipt.' : '.'));
     }
 
     public function void(Request $r, $business, Expense $expense, ExpenseService $svc)

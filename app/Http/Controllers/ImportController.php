@@ -7,6 +7,7 @@ use App\Models\ImportBatch;
 use App\Models\ImportProfile;
 use App\Services\Import\ImportEngine;
 use App\Services\Import\StatementFormats;
+use App\Tenancy\CurrentBusiness;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -34,6 +35,7 @@ class ImportController extends Controller
         $tmp = 'imports/'.Str::uuid().'.'.($f->getClientOriginalExtension() ?: 'csv');
         Storage::disk('private')->putFileAs('imports', $f, basename($tmp));
         $path = Storage::disk('private')->path($tmp);
+        /** @var array<string,mixed>|null $mapping */
         $mapping = $r->filled('profile_id') ? ImportProfile::findOrFail($r->input('profile_id'))->mapping : null;
         $key = $r->filled('format_key') && isset(StatementFormats::PRESETS[$r->input('format_key')]) ? $r->input('format_key') : null;
         $info = $engine->inspect($path, $f->getClientOriginalName(), $mapping, $key);
@@ -61,7 +63,7 @@ class ImportController extends Controller
             $r->session()->forget('import');
         }
 
-        return redirect()->route('import.batch', [app(\App\Tenancy\CurrentBusiness::class)->business(), $batch])->with('ok', 'Import finished.');
+        return redirect()->route('import.batch', [app(CurrentBusiness::class)->business(), $batch])->with('ok', 'Import finished.');
     }
 
     private function buildMapping(array $m): array

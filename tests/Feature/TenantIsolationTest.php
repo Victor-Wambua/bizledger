@@ -11,6 +11,7 @@ use App\Models\Expense;
 use App\Models\ImportBatch;
 use App\Models\Invitation;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\PaymentAllocation;
 use App\Models\PeriodLock;
 use App\Models\Receipt;
@@ -21,9 +22,11 @@ use App\Services\Import\ImportEngine;
 use App\Services\InvoiceService;
 use App\Services\PeriodService;
 use App\Services\Recon\ReconciliationService;
+use App\Services\Reports\ReportService;
+use App\Tenancy\BelongsToBusiness;
 use App\Tenancy\CurrentBusiness;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 /** Populate EVERY tenant-owned table for a business. Tenant context must be set. */
 function populate(): array
@@ -65,17 +68,17 @@ beforeEach(function () {
     app(CurrentBusiness::class)->clear();
 });
 
-$models = [Account::class, ApiToken::class, ApprovalRequest::class, AuditLog::class, CategorisationRule::class, Category::class, Customer::class, Expense::class, ImportBatch::class, Invitation::class, Invoice::class, PaymentAllocation::class, PeriodLock::class, Receipt::class, ReconciliationMatch::class, Transaction::class, \App\Models\InvoiceItem::class];
+$models = [Account::class, ApiToken::class, ApprovalRequest::class, AuditLog::class, CategorisationRule::class, Category::class, Customer::class, Expense::class, ImportBatch::class, Invitation::class, Invoice::class, PaymentAllocation::class, PeriodLock::class, Receipt::class, ReconciliationMatch::class, Transaction::class, InvoiceItem::class];
 
 it('covers every model that carries business_id (exhaustive guard)', function () {
     $tenantModels = [];
     foreach (glob(app_path('Models/*.php')) as $f) {
         $class = 'App\\Models\\'.basename($f, '.php');
-        if (class_exists($class) && in_array(\App\Tenancy\BelongsToBusiness::class, class_uses_recursive($class), true)) {
+        if (class_exists($class) && in_array(BelongsToBusiness::class, class_uses_recursive($class), true)) {
             $tenantModels[] = $class;
         }
     }
-    $listed = [Account::class, ApiToken::class, ApprovalRequest::class, AuditLog::class, CategorisationRule::class, Category::class, Customer::class, Expense::class, ImportBatch::class, Invitation::class, Invoice::class, PaymentAllocation::class, PeriodLock::class, Receipt::class, ReconciliationMatch::class, Transaction::class, \App\Models\InvoiceItem::class];
+    $listed = [Account::class, ApiToken::class, ApprovalRequest::class, AuditLog::class, CategorisationRule::class, Category::class, Customer::class, Expense::class, ImportBatch::class, Invitation::class, Invoice::class, PaymentAllocation::class, PeriodLock::class, Receipt::class, ReconciliationMatch::class, Transaction::class, InvoiceItem::class];
     expect(array_values(array_diff($tenantModels, $listed)))->toBe([]);
     // every table with a business_id column must belong to a model that uses the trait
     $tables = collect(Schema::getTables())->pluck('name')->filter(fn ($t) => Schema::hasColumn($t, 'business_id'))->values();
@@ -118,7 +121,7 @@ it('refuses to write into or move records between tenants', function () {
     // foreign keys: looking up another tenant's account/category/customer by id (as controllers do) misses
     foreach ([Account::class, Category::class, Customer::class, Invoice::class, Expense::class] as $m) {
         $foreign = $m::withoutGlobalScopes()->where('business_id', $this->b->id)->value('id');
-        expect(fn () => $m::findOrFail($foreign))->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        expect(fn () => $m::findOrFail($foreign))->toThrow(ModelNotFoundException::class);
     }
 });
 
@@ -181,8 +184,8 @@ it('isolates API tokens per business and prevents using a token against another 
 it('keeps report totals tenant-specific', function () {
     actAs($this->ownerA, $this->a);
     tx('2026-11-06', 123456, 'Only in A', 'Bank', 'Sales');
-    $a = app(\App\Services\Reports\ReportService::class)->incomeExpense('2026-11-01', '2026-11-30')['income_minor'];
+    $a = app(ReportService::class)->incomeExpense('2026-11-01', '2026-11-30')['income_minor'];
     actAs($this->ownerB, $this->b);
-    $b = app(\App\Services\Reports\ReportService::class)->incomeExpense('2026-11-01', '2026-11-30')['income_minor'];
+    $b = app(ReportService::class)->incomeExpense('2026-11-01', '2026-11-30')['income_minor'];
     expect($a - $b)->toBe(123456);
 });

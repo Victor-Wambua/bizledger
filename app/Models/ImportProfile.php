@@ -2,9 +2,14 @@
 
 namespace App\Models;
 
+use App\Tenancy\CurrentBusiness;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property array<string,mixed> $mapping
+ */
 /** Profiles with business_id NULL are shipped presets visible to all; others are tenant-owned. */
 class ImportProfile extends Model
 {
@@ -18,7 +23,7 @@ class ImportProfile extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('tenant', function (Builder $b) {
-            $id = app(\App\Tenancy\CurrentBusiness::class)->id();
+            $id = app(CurrentBusiness::class)->id();
             $b->where(function ($q) use ($id) {
                 $q->whereNull('import_profiles.business_id');
                 if ($id !== null) {
@@ -27,8 +32,8 @@ class ImportProfile extends Model
             });
         });
         static::creating(function ($m) {
-            if ($m->business_id === null && app(\App\Tenancy\CurrentBusiness::class)->id() !== null) {
-                $m->business_id = app(\App\Tenancy\CurrentBusiness::class)->id();
+            if ($m->business_id === null && app(CurrentBusiness::class)->id() !== null) {
+                $m->business_id = app(CurrentBusiness::class)->id();
             }
         });
     }

@@ -5,8 +5,6 @@ namespace Database\Seeders;
 use App\Models\Account;
 use App\Models\CategorisationRule;
 use App\Models\Category;
-use App\Models\Customer;
-use App\Models\Invoice;
 use App\Models\User;
 use App\Services\BusinessService;
 use App\Services\ExpenseService;
@@ -15,7 +13,6 @@ use App\Services\InvoiceService;
 use App\Services\PeriodService;
 use App\Services\Recon\ReconciliationService;
 use App\Services\TransactionService;
-use App\Support\Money;
 use App\Support\SampleStatements;
 use App\Tenancy\CurrentBusiness;
 use Illuminate\Database\Seeder;
@@ -62,7 +59,9 @@ class DemoDataSeeder extends Seeder
         $rc = 0;
         $payers = ['Wanjiru K.', 'J. Otieno', 'Amina H.', 'P. Kamau', 'Faith M.', 'D. Mutua', 'Grace N.', 'S. Wekesa', 'Halima A.', 'B. Kiplagat', 'Mercy W.', 'T. Njoroge'];
         $sup = [['Savannah Cement Co.', 85000, 140000], ['Rift Paints Ltd', 24000, 62000], ['Kijani Steel Works', 40000, 95000]];
-        $rcpt = function () use (&$rc) { return 'SYN'.strtoupper(str_pad(base_convert((string) (++$rc), 10, 36), 5, '0', STR_PAD_LEFT)).'X'; };
+        $rcpt = function () use (&$rc) {
+            return 'SYN'.strtoupper(str_pad(base_convert((string) (++$rc), 10, 36), 5, '0', STR_PAD_LEFT)).'X';
+        };
         $bn = 10000;
         $start = strtotime($today.' -86 days');
         for ($t = $start; $t <= strtotime($today.' -2 days'); $t += 86400) {

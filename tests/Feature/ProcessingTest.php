@@ -1,11 +1,14 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\CategorisationRule;
 use App\Models\Transaction;
 use App\Services\Categoriser;
+use App\Services\ExpenseService;
 use App\Services\Import\ImportEngine;
 use App\Services\MissingInfoDetector;
 use App\Services\RecurringDetector;
+use App\Services\Reports\ReportService;
 use App\Services\TransactionService;
 use App\Services\TransferDetector;
 use App\Support\SampleStatements;
@@ -71,7 +74,7 @@ it('links a transfer manually and audits it', function () {
     $a = tx('2026-11-04', -100, 'x', 'Till');
     $b = tx('2026-11-04', 100, 'y', 'Bank');
     app(TransferDetector::class)->link($a, $b, null, true);
-    expect(\App\Models\AuditLog::where('action', 'transfer.linked')->count())->toBe(1)->and($a->fresh()->recon_state)->toBe('matched');
+    expect(AuditLog::where('action', 'transfer.linked')->count())->toBe(1)->and($a->fresh()->recon_state)->toBe('matched');
 });
 
 it('detects recurring payments by cadence and amount similarity, ignoring one-offs and irregular ones', function () {
@@ -94,7 +97,7 @@ it('detects recurring payments by cadence and amount similarity, ignoring one-of
 it('summarises missing information', function () {
     tx('2026-11-02', -100, 'no category', 'Bank');
     tx('2026-11-02', -100, 'with category', 'Bank', 'Rent', 'REF1');
-    app(\App\Services\ExpenseService::class)->create('V', '2026-11-02', 100, null);
+    app(ExpenseService::class)->create('V', '2026-11-02', 100, null);
     $s = app(MissingInfoDetector::class)->summary();
     expect($s['uncategorised'])->toBe(1)->and($s['expenses_without_receipt'])->toBe(1)->and($s['expenses_without_category'])->toBe(1)->and($s['no_reference'])->toBe(1);
 });
@@ -104,5 +107,5 @@ it('records cash entries with validation and audit, and they count in cash posit
     expect(fn () => $svc->recordCash(acct('Cash'), '2026-11-02', 0, 'zero'))->toThrow(InvalidArgumentException::class)
         ->and(fn () => $svc->recordCash(acct('Cash'), '2026-11-02', 100, ' '))->toThrow(InvalidArgumentException::class);
     $t = $svc->recordCash(acct('Cash'), '2026-11-02', 250000, 'Cash sale', cat('Sales')->id);
-    expect($t->kind)->toBe('cash')->and(app(\App\Services\Reports\ReportService::class)->cashPosition()['total_minor'])->toBe(100000 + 250000);
+    expect($t->kind)->toBe('cash')->and(app(ReportService::class)->cashPosition()['total_minor'])->toBe(100000 + 250000);
 });

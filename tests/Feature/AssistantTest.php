@@ -1,9 +1,11 @@
 <?php
 
-use App\Models\Invoice;
 use App\Services\Assistant\AssistantEngine;
 use App\Services\Assistant\GuardedPhraser;
+use App\Services\Assistant\NullPhraser;
+use App\Services\Assistant\Phraser;
 use App\Services\InvoiceService;
+use App\Services\TransferDetector;
 use App\Support\Money;
 use Illuminate\Support\Facades\Http;
 
@@ -20,7 +22,7 @@ beforeEach(function () {
     tx('2026-11-08', -385000, 'Repairs electrical', 'Bank', 'Repairs');
     tx('2026-11-09', -50000, 'Sweep out', 'Till');
     tx('2026-11-09', 50000, 'Sweep in', 'Bank');
-    app(\App\Services\TransferDetector::class)->detect();
+    app(TransferDetector::class)->detect();
     // October (same span)
     tx('2026-10-05', -60000, 'Shell fuel', 'Till', 'Transport & fuel');
     tx('2026-10-06', -4500000, 'Rent', 'Bank', 'Rent');
@@ -45,7 +47,7 @@ it('spend this month = sum of the listed expense records, and shows its SQL', fu
 it('transfers between own accounts are excluded from spend and income', function () {
     tx('2026-11-10', -777, 'Sweep out 2', 'Till');
     tx('2026-11-10', 777, 'Sweep in 2', 'Bank');
-    app(\App\Services\TransferDetector::class)->detect();
+    app(TransferDetector::class)->detect();
     expect(($this->ask)('how much did i spend this month')->figures['spend'])->toBe(5005000)
         ->and(($this->ask)('What was my income this month?')->figures['income'])->toBe(500000);
 });
@@ -114,12 +116,14 @@ it('does not touch the network (stray HTTP requests would fail this test)', func
 it('an optional phrasing layer can reword but never introduce numbers', function () {
     $good = new GuardedPhraser(fn ($s) => 'In short: '.$s);
     $bad = new GuardedPhraser(fn ($s) => $s.' That is about 15% more than last year, roughly KES 9,999,999.');
-    $boom = new GuardedPhraser(function () { throw new RuntimeException('provider down'); });
+    $boom = new GuardedPhraser(function () {
+        throw new RuntimeException('provider down');
+    });
     $s = 'You spent KES 50,050.00 in November 2026 to date, across 3 payments.';
     expect($good->rephrase($s, []))->toBe('In short: '.$s)->and($bad->rephrase($s, []))->toBe($s)->and($boom->rephrase($s, []))->toBe($s);
     expect(GuardedPhraser::numbers('KES 1,234.50 and 3 items'))->toBe(['3', '1234.50']);
     // default binding is the pass-through phraser (LLM layer is off)
-    expect(app(\App\Services\Assistant\Phraser::class))->toBeInstanceOf(\App\Services\Assistant\NullPhraser::class);
+    expect(app(Phraser::class))->toBeInstanceOf(NullPhraser::class);
 });
 
 it('answers via the web page with the query and records visible', function () {

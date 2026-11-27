@@ -140,7 +140,7 @@ final class Money
         }
     }
 
-    public static function fmt(int|null $minor, string $currency = 'KES'): string
+    public static function fmt(?int $minor, string $currency = 'KES'): string
     {
         return (new self((int) $minor, $currency))->format();
     }

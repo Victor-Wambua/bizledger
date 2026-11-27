@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Invoice;
+use App\Services\AuditService;
 use App\Services\ExportService;
 use App\Services\Reports\ReportService;
-use App\Support\Money;
 use Illuminate\Http\Request;
 
 class ExportController extends Controller
@@ -26,13 +26,14 @@ class ExportController extends Controller
         if (in_array($what, ['income-expense', 'cash-flow', 'expense-breakdown', 'outstanding'], true)) {
             $this->can('reports.view');
         }
-        app(\App\Services\AuditService::class)->record('export.downloaded', null, null, ['what' => $what, 'format' => $fmt, 'rows' => count($rows)]);
+        app(AuditService::class)->record('export.downloaded', null, null, ['what' => $what, 'format' => $fmt, 'rows' => count($rows)]);
         $name = 'bizledger-'.$what.'-'.now()->format('Ymd').'.'.$fmt;
 
         return match ($fmt) {
             'csv' => $ex->csv($name, $headers, $rows),
             'xlsx' => $ex->xlsx($name, $headers, $rows, $title),
             'pdf' => $ex->pdf($name, view('exports.table', ['title' => $title, 'headers' => $headers, 'rows' => $rows, 'biz' => $business])->render()),
+            default => abort(404),
         };
     }
 

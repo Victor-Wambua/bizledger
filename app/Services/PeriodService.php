@@ -23,7 +23,7 @@ class PeriodService
         return PeriodLock::where('month', self::monthOf($date))->where('status', 'closed')->exists();
     }
 
-    /** @return array<string,true> closed months for fast bulk checks */
+    /** @return array<string,bool> closed months for fast bulk checks */
     public function closedMonths(): array
     {
         return PeriodLock::where('status', 'closed')->pluck('month')->flip()->map(fn () => true)->all();

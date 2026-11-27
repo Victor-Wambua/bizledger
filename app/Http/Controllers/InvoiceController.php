@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\PaymentAllocation;
 use App\Services\InvoiceService;
+use App\Tenancy\CurrentBusiness;
 use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
@@ -29,7 +30,7 @@ class InvoiceController extends Controller
         $minor = $this->money($d['amount']);
         $inv = $svc->create($d['customer'], $d['issue_date'], $d['due_date'], [['description' => $d['description'], 'quantity' => 1, 'unit_minor' => $minor]], $d['notes'] ?? null);
 
-        return redirect()->route('invoices.show', [app(\App\Tenancy\CurrentBusiness::class)->business(), $inv])->with('ok', 'Invoice saved as a draft.');
+        return redirect()->route('invoices.show', [app(CurrentBusiness::class)->business(), $inv])->with('ok', 'Invoice saved as a draft.');
     }
 
     public function show($business, Invoice $invoice)

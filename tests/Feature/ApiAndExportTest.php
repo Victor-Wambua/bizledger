@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\ApiToken;
+use App\Models\AuditLog;
 use App\Models\Transaction;
 use App\Services\InvoiceService;
+use App\Services\PeriodService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 beforeEach(function () {
@@ -64,7 +66,7 @@ it('creates invoices with validation errors as JSON, and exposes domain errors w
         ->assertCreated()->assertJsonPath('data.total_minor', 5000)->assertJsonPath('data.number', 'INV-1001');
     $this->withToken($w)->postJson('/api/v1/invoices', ['customer' => 'Acme', 'issue_date' => '2026-11-10', 'due_date' => '2026-11-01', 'items' => []])->assertStatus(422)->assertJsonStructure(['errors']);
     actAs($this->owner, $this->biz);
-    app(\App\Services\PeriodService::class)->lock('2026-09');
+    app(PeriodService::class)->lock('2026-09');
     $this->withToken($w)->postJson('/api/v1/transactions/cash', ['account_id' => acct('Cash')->id, 'date' => '2026-09-05', 'amount_minor' => 5, 'description' => 'late'])->assertStatus(423);
 });
 
@@ -141,7 +143,7 @@ it('protects exports by permission and audits every download', function () {
     $this->actingAs($bk)->get(route('export', [$this->biz, 'transactions', 'csv']))->assertForbidden();
     $this->actingAs(member($this->biz, 'viewer'))->get(route('export', [$this->biz, 'income-expense', 'csv']))->assertOk();
     $this->actingAs($this->owner)->get(route('export', [$this->biz, 'nonsense', 'csv']))->assertNotFound();
-    expect(\App\Models\AuditLog::withoutGlobalScopes()->where('action', 'export.downloaded')->count())->toBe(1);
+    expect(AuditLog::withoutGlobalScopes()->where('action', 'export.downloaded')->count())->toBe(1);
 });
 
 it('exports invoices, outstanding and audit CSVs', function () {

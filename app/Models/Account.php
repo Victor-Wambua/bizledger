@@ -4,14 +4,21 @@ namespace App\Models;
 
 use App\Tenancy\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $kind
+ * @property int $opening_minor
+ */
 class Account extends Model
 {
     use BelongsToBusiness;
 
     protected $guarded = [];
 
-    public function transactions()
+    public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }

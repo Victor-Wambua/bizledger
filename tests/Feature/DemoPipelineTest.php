@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Account;
 use App\Models\Business;
+use App\Models\ImportBatch;
 use App\Models\Invoice;
 use App\Models\ReconciliationMatch;
 use App\Models\Transaction;
@@ -17,7 +19,7 @@ beforeEach(function () {
 });
 
 it('the seeded demo exercises all three formats, transfers, duplicates and review items', function () {
-    expect(\App\Models\ImportBatch::pluck('format_key')->sort()->values()->all())->toBe(['bank_debit_credit_csv', 'bank_signed_xlsx', 'mpesa_csv']);
+    expect(ImportBatch::pluck('format_key')->sort()->values()->all())->toBe(['bank_debit_credit_csv', 'bank_signed_xlsx', 'mpesa_csv']);
     expect(Transaction::whereNotNull('transfer_group')->count())->toBeGreaterThan(10)
         ->and(Transaction::where('recon_state', 'needs_review')->count())->toBeGreaterThan(3)
         ->and(Transaction::where('origin', 'synthetic test data')->count())->toBeGreaterThan(300)
@@ -36,7 +38,7 @@ it('the review-list payment for INV-1038 is proposed at 100 and approving it pay
 it('whole-book invariants hold on the seeded data', function () {
     $rep = app(ReportService::class);
     $all = (int) Transaction::sum('amount_minor');
-    $opening = (int) \App\Models\Account::sum('opening_minor');
+    $opening = (int) Account::sum('opening_minor');
     expect($rep->cashPosition()['total_minor'])->toBe($opening + $all);
     $from = Transaction::min('posted_on');
     $to = '2026-11-30';

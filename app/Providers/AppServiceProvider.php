@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\Assistant\NullPhraser;
+use App\Services\Assistant\Phraser;
+use App\Tenancy\CurrentBusiness;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,8 +14,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(\App\Tenancy\CurrentBusiness::class);
-        $this->app->bind(\App\Services\Assistant\Phraser::class, fn () => new \App\Services\Assistant\NullPhraser);
+        $this->app->singleton(CurrentBusiness::class);
+        $this->app->bind(Phraser::class, fn () => new NullPhraser);
     }
 
     /**

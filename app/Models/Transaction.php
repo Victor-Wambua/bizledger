@@ -4,12 +4,36 @@ namespace App\Models;
 
 use App\Tenancy\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use LogicException;
 
 /**
  * A ledger line. Financial fields are immutable after creation; corrections are made by
  * posting a reversal plus a replacement (TransactionService). Only classification metadata
  * (category, recon_state, transfer_group) may change, and only through audited services.
+ */
+/**
+ * @property int $id
+ * @property int $business_id
+ * @property int $account_id
+ * @property Carbon $posted_on
+ * @property string|null $posted_time
+ * @property string $description
+ * @property string|null $reference
+ * @property int $amount_minor
+ * @property string $kind
+ * @property int|null $reverses_id
+ * @property int|null $replaces_id
+ * @property int|null $category_id
+ * @property string|null $category_source
+ * @property string $recon_state
+ * @property string|null $transfer_group
+ * @property string $origin
+ * @property array<string,mixed>|null $raw
+ * @property-read Account $account
+ * @property-read Category|null $category
  */
 class Transaction extends Model
 {
@@ -37,17 +61,17 @@ class Transaction extends Model
         });
     }
 
-    public function account()
+    public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
     }
 
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    public function reversal()
+    public function reversal(): HasOne
     {
         return $this->hasOne(self::class, 'reverses_id');
     }

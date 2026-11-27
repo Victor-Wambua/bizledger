@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApprovalRequest;
-use App\Models\Invoice;
 use App\Models\PeriodLock;
 use App\Models\Transaction;
 use App\Services\MissingInfoDetector;

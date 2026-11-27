@@ -26,7 +26,11 @@ class ReportService
         'Reversing entries are included, so corrected items net to their corrected value.',
     ];
 
-    /** Base query: ledger rows excluding own-account transfers. */
+    /**
+     * Base query: ledger rows excluding own-account transfers.
+     *
+     * @return Builder<Transaction>
+     */
     public function operating(string $from, string $to): Builder
     {
         $transferIds = Category::where('kind', 'transfer')->pluck('id')->all();
@@ -40,14 +44,24 @@ class ReportService
             });
     }
 
-    /** Income side: positive normal lines, plus reversals of income (negative). */
+    /**
+     * Income side: positive normal lines, plus reversals of income (negative).
+     *
+     * @param  Builder<Transaction>  $q
+     * @return Builder<Transaction>
+     */
     public function incomeSide(Builder $q): Builder
     {
         return $q->where(fn ($w) => $w->where(fn ($x) => $x->where('transactions.kind', '!=', 'reversal')->where('amount_minor', '>', 0))
             ->orWhere(fn ($x) => $x->where('transactions.kind', 'reversal')->where('amount_minor', '<', 0)));
     }
 
-    /** Expense side: negative normal lines, plus reversals of expenses (positive). */
+    /**
+     * Expense side: negative normal lines, plus reversals of expenses (positive).
+     *
+     * @param  Builder<Transaction>  $q
+     * @return Builder<Transaction>
+     */
     public function expenseSide(Builder $q): Builder
     {
         return $q->where(fn ($w) => $w->where(fn ($x) => $x->where('transactions.kind', '!=', 'reversal')->where('amount_minor', '<', 0))
@@ -105,7 +119,7 @@ class ReportService
     {
         $rows = $this->operating($from, $to)->leftJoin('categories', 'categories.id', '=', 'transactions.category_id')
             ->select(DB::raw("coalesce(categories.name,'Uncategorised') as category"), DB::raw("sum(case when (transactions.kind <> 'reversal' and amount_minor > 0) or (transactions.kind = 'reversal' and amount_minor < 0) then amount_minor else 0 end) as income"), DB::raw("sum(case when (transactions.kind <> 'reversal' and amount_minor < 0) or (transactions.kind = 'reversal' and amount_minor > 0) then -amount_minor else 0 end) as expense"), DB::raw('count(*) as n'))
-            ->groupBy(DB::raw("coalesce(categories.name,'Uncategorised')"))->orderBy('category')->get();
+            ->groupBy(DB::raw("coalesce(categories.name,'Uncategorised')"))->orderBy('category')->toBase()->get();
         $income = (int) $rows->sum('income');
         $expense = (int) $rows->sum('expense');
 

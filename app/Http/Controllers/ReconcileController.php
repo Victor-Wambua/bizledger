@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\ApprovalRequest;
 use App\Models\Category;
+use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\ReconciliationMatch;
 use App\Models\Transaction;
+use App\Services\PeriodService;
 use App\Services\Recon\ReconciliationService;
 use App\Services\Recon\Scorer;
 use App\Services\TransferDetector;
@@ -31,7 +33,7 @@ class ReconcileController extends Controller
         foreach ($matches as $m) {
             $targets[$m->id] = match ($m->target_type) {
                 'invoice' => Invoice::with('customer')->find($m->target_id),
-                'expense' => \App\Models\Expense::find($m->target_id),
+                'expense' => Expense::find($m->target_id),
                 'transaction' => Transaction::with('account')->find($m->target_id),
                 default => null,
             };
@@ -112,7 +114,7 @@ class ReconcileController extends Controller
         return back()->with('ok', 'Linked as a transfer between your accounts.');
     }
 
-    public function decide(Request $r, $business, ApprovalRequest $approval, ReconciliationService $svc, \App\Services\PeriodService $periods)
+    public function decide(Request $r, $business, ApprovalRequest $approval, ReconciliationService $svc, PeriodService $periods)
     {
         $d = $r->validate(['decision' => 'required|in:approve,decline', 'note' => 'required|string|min:8|max:300']);
         if ($approval->type === 'period_reopen') {

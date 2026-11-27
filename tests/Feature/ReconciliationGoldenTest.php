@@ -3,14 +3,17 @@
 use App\Exceptions\ForbiddenAction;
 use App\Exceptions\PeriodLockedException;
 use App\Models\ApprovalRequest;
+use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\PaymentAllocation;
 use App\Models\ReconciliationMatch;
 use App\Models\Transaction;
+use App\Services\ExpenseService;
 use App\Services\InvoiceService;
 use App\Services\PeriodService;
 use App\Services\Recon\ReconciliationService;
 use App\Services\Recon\Scorer;
+use App\Services\TransferDetector;
 
 beforeEach(function () {
     $this->owner = mkUser();
@@ -72,7 +75,7 @@ it('fuzzy payer names tolerate a typo but not a stranger', function () {
 });
 
 it('golden: expense match 100 when amount, date, vendor and reference all agree', function () {
-    $e = app(\App\Services\ExpenseService::class)->create('Njuguna Electrical', '2026-11-08', 38500, cat('Repairs')->id, 'ref BNK55120');
+    $e = app(ExpenseService::class)->create('Njuguna Electrical', '2026-11-08', 38500, cat('Repairs')->id, 'ref BNK55120');
     $t = tx('2026-11-08', -38500, 'EFT TO NJUGUNA ELECTRICAL', 'Bank', null, 'BNK55120');
     $s = Scorer::expense($t, $e);
     expect($s['score'])->toBe(100)->and(array_column($s['breakdown'], 'points', 'key'))->toBe(['amount' => 40, 'date' => 20, 'name' => 30, 'reference' => 10]);
@@ -106,7 +109,7 @@ it('confirm allocates the payment, pays the invoice, and is fully audited', func
     $this->rec->scan();
     $this->rec->confirm(ReconciliationMatch::first());
     expect($i->fresh()->status)->toBe('paid')->and($i->fresh()->outstandingMinor())->toBe(0)->and($t->fresh()->recon_state)->toBe('matched');
-    expect(\App\Models\AuditLog::where('action', 'reconcile.confirmed')->count())->toBe(1);
+    expect(AuditLog::where('action', 'reconcile.confirmed')->count())->toBe(1);
 });
 
 it('part payments allocate partially, then a second payment completes the invoice', function () {
@@ -222,7 +225,7 @@ it('resolves routine rule-categorised lines automatically, labelled and undoable
 it('does not propose a transfer leg or a reversed line', function () {
     $a = tx('2026-11-05', -5000, 'Sweep out', 'Till');
     $b = tx('2026-11-05', 5000, 'Sweep in', 'Bank');
-    app(\App\Services\TransferDetector::class)->detect();
+    app(TransferDetector::class)->detect();
     sentInvoice('Anyone', 5000);
     $this->rec->scan();
     expect(ReconciliationMatch::count())->toBe(0)->and($a->fresh()->recon_state)->toBe('matched');

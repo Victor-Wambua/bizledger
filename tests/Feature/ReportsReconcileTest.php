@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Invoice;
 use App\Models\Transaction;
+use App\Services\InvoiceService;
 use App\Services\Reports\ReportService;
 use App\Services\TransactionService;
 use App\Services\TransferDetector;
@@ -123,13 +125,13 @@ it('expense breakdown shares sum to 100 and compare with the previous equal peri
 });
 
 it('outstanding invoices equal total minus allocations with ageing buckets that sum up', function () {
-    $svc = app(\App\Services\InvoiceService::class);
+    $svc = app(InvoiceService::class);
     foreach ([['A', 10000, '2026-11-20'], ['B', 20000, '2026-10-20'], ['C', 30000, '2026-08-01']] as [$n, $amt, $due]) {
         $svc->send($svc->create($n, '2026-07-01', $due, [['description' => 'x', 'unit_minor' => $amt]]));
     }
     $svc->create('Draft Co', '2026-11-01', '2026-11-30', [['description' => 'x', 'unit_minor' => 99999]]); // draft: not owed
     $t = tx('2026-11-10', 5000, 'pay', 'Bank');
-    $svc->allocate($t, \App\Models\Invoice::where('number', 'INV-1002')->first(), 5000);
+    $svc->allocate($t, Invoice::where('number', 'INV-1002')->first(), 5000);
     $o = $this->rep->outstandingInvoices('2026-11-27');
     expect($o['total_minor'])->toBe(10000 + 15000 + 30000)->and(array_sum($o['buckets']))->toBe($o['total_minor'])
         ->and($o['buckets'])->toBe(['current' => 0, '1-30' => 10000, '31-60' => 15000, '60+' => 30000]);

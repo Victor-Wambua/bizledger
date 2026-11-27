@@ -1,12 +1,20 @@
 <?php
 
+use App\Models\Account;
 use App\Models\Business;
+use App\Models\Category;
+use App\Models\Transaction;
 use App\Models\User;
+use App\Services\BusinessService;
+use App\Services\Reports\ReportService;
+use App\Support\Money;
+use App\Tenancy\CurrentBusiness;
 use Database\Seeders\DemoDataSeeder;
+use Illuminate\Contracts\Http\Kernel;
 
 beforeEach(function () {
     (new DemoDataSeeder)->run('2026-11-27');
-    app(\App\Tenancy\CurrentBusiness::class)->clear();
+    app(CurrentBusiness::class)->clear();
     $this->biz = Business::first();
     $this->u = fn (string $role) => User::where('email', "$role@demo.bizledger.test")->first();
     $this->p = '/b/'.$this->biz->id;
@@ -24,11 +32,11 @@ it('renders every page for the owner without errors and labels demo data', funct
 });
 
 it('dashboard figures come from the ledger', function () {
-    $pos = app(\App\Services\Reports\ReportService::class);
+    $pos = app(ReportService::class);
     actAs(($this->u)('owner'), $this->biz);
     $total = $pos->cashPosition()['total_minor'];
-    app(\App\Tenancy\CurrentBusiness::class)->clear();
-    $this->actingAs(($this->u)('owner'))->get($this->p)->assertSee(\App\Support\Money::fmt($total));
+    app(CurrentBusiness::class)->clear();
+    $this->actingAs(($this->u)('owner'))->get($this->p)->assertSee(Money::fmt($total));
 });
 
 it('enforces the role matrix on pages', function (string $role, string $path, int $status) {
@@ -46,8 +54,8 @@ function denied($r): void
 }
 
 it('enforces the role matrix on actions', function () {
-    $tx = \App\Models\Transaction::withoutGlobalScopes()->where('business_id', $this->biz->id)->whereNull('category_id')->first();
-    $cat = \App\Models\Category::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('name', 'Rent')->first();
+    $tx = Transaction::withoutGlobalScopes()->where('business_id', $this->biz->id)->whereNull('category_id')->first();
+    $cat = Category::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('name', 'Rent')->first();
     // viewer: cannot categorise, import, create invoices, lock periods, invite
     $v = ($this->u)('viewer');
     denied($this->actingAs($v)->post("{$this->p}/transactions/{$tx->id}/categorise", ['category_id' => $cat->id]));
@@ -70,10 +78,10 @@ it('enforces the role matrix on actions', function () {
 });
 
 it('shows a locked period note and blocks categorising a closed-month transaction over HTTP', function () {
-    $locked = \App\Models\Transaction::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('posted_on', '<', '2026-10-01')->first();
+    $locked = Transaction::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('posted_on', '<', '2026-10-01')->first();
     expect($locked)->not->toBeNull();
     $this->actingAs(($this->u)('owner'))->get("{$this->p}/transactions/{$locked->id}")->assertSee('is closed');
-    $cat = \App\Models\Category::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('name', 'Rent')->first();
+    $cat = Category::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('name', 'Rent')->first();
     $r = $this->actingAs(($this->u)('owner'))->post("{$this->p}/transactions/{$locked->id}/categorise", ['category_id' => $cat->id]);
     $r->assertSessionHas('error');
 });
@@ -93,7 +101,7 @@ it('every POST form carries a CSRF token and the CSRF middleware is active in th
         }
     }
     expect($missing)->toBe([]);
-    $mw = collect(app(\Illuminate\Contracts\Http\Kernel::class)->getMiddlewareGroups()['web'])->implode(',');
+    $mw = collect(app(Kernel::class)->getMiddlewareGroups()['web'])->implode(',');
     expect($mw)->toContain('PreventRequestForgery');
 });
 
@@ -124,7 +132,7 @@ it('creates a business through the onboarding form with accounts and opening bal
     $b = Business::where('name', 'Fresh Shop')->first();
     expect($b->fy_start_month)->toBe(7)->and($b->users()->first()->pivot->role)->toBe('owner');
     actAs($u, $b);
-    expect(\App\Models\Account::count())->toBe(1)->and(\App\Models\Account::first()->opening_minor)->toBe(150050)->and(\App\Models\Category::count())->toBeGreaterThan(10);
+    expect(Account::count())->toBe(1)->and(Account::first()->opening_minor)->toBe(150050)->and(Category::count())->toBeGreaterThan(10);
     $this->actingAs($u)->post('/businesses', ['name' => '', 'type' => 'retail', 'currency' => 'KES', 'fy_start_month' => 1, 'accounts' => [['name' => 'x', 'kind' => 'bank']]])->assertSessionHasErrors('name');
     $this->actingAs($u)->post('/businesses', ['name' => 'Bad', 'type' => 'retail', 'currency' => 'XXX', 'fy_start_month' => 1, 'accounts' => [['name' => 'x', 'kind' => 'bank']]])->assertSessionHasErrors('currency');
 });
@@ -144,9 +152,9 @@ it('supports multiple businesses per user with separate roles', function () {
 it('invites a person by single-use token, enforces the invited email and role', function () {
     $owner = ($this->u)('owner');
     actAs($owner, $this->biz);
-    [$inv, $token] = app(\App\Services\BusinessService::class)->invite('newperson@example.test', 'bookkeeper');
+    [$inv, $token] = app(BusinessService::class)->invite('newperson@example.test', 'bookkeeper');
     expect($inv->token_hash)->not->toBe($token)->and($inv->token_hash)->toBe(hash('sha256', $token));
-    app(\App\Tenancy\CurrentBusiness::class)->clear();
+    app(CurrentBusiness::class)->clear();
     $wrong = mkUser('other@example.test');
     $this->actingAs($wrong)->get("/invitations/$token")->assertSessionHas('error');
     $right = mkUser('newperson@example.test');
@@ -155,15 +163,15 @@ it('invites a person by single-use token, enforces the invited email and role', 
     $this->actingAs($right)->get("/invitations/$token")->assertSessionHas('error'); // single use
     // expired
     actAs($owner, $this->biz);
-    [$inv2, $t2] = app(\App\Services\BusinessService::class)->invite('late@example.test', 'viewer');
+    [$inv2, $t2] = app(BusinessService::class)->invite('late@example.test', 'viewer');
     $inv2->forceFill(['expires_at' => now()->subMinute()])->save();
-    app(\App\Tenancy\CurrentBusiness::class)->clear();
+    app(CurrentBusiness::class)->clear();
     $this->actingAs(mkUser('late@example.test'))->get("/invitations/$t2")->assertSessionHas('error');
 });
 
 it('cannot demote the last owner or invite someone as owner', function () {
     $owner = ($this->u)('owner');
     actAs($owner, $this->biz);
-    expect(fn () => app(\App\Services\BusinessService::class)->changeRole($owner, 'viewer'))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => app(\App\Services\BusinessService::class)->invite('x@example.test', 'owner'))->toThrow(InvalidArgumentException::class);
+    expect(fn () => app(BusinessService::class)->changeRole($owner, 'viewer'))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => app(BusinessService::class)->invite('x@example.test', 'owner'))->toThrow(InvalidArgumentException::class);
 });

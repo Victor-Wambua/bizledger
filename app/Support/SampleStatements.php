@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -20,7 +21,7 @@ class SampleStatements
     /** M-Pesa style: Receipt No., Completion Time, Details, Transaction Status, Paid In, Withdrawn, Balance */
     public static function mpesaCsv(array $events, int $opening = 0): string
     {
-        $rows = ["Receipt No.,Completion Time,Details,Transaction Status,Paid In,Withdrawn,Balance"];
+        $rows = ['Receipt No.,Completion Time,Details,Transaction Status,Paid In,Withdrawn,Balance'];
         $bal = $opening;
         foreach ($events as [$d, $t, $desc, $ref, $amt]) {
             $bal += $amt;
@@ -65,11 +66,11 @@ class SampleStatements
         $r = 2;
         foreach ($events as [$d, , $desc, $ref, $amt]) {
             $bal += $amt;
-            $sh->setCellValueExplicit([1, $r], $d, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
-            $sh->setCellValueExplicit([2, $r], $desc, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
-            $sh->setCellValueExplicit([3, $r], $ref, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $sh->setCellValueExplicit([1, $r], $d, DataType::TYPE_STRING);
+            $sh->setCellValueExplicit([2, $r], $desc, DataType::TYPE_STRING);
+            $sh->setCellValueExplicit([3, $r], $ref, DataType::TYPE_STRING);
             $sh->setCellValue([4, $r], $amt / 100);
-            $sh->setCellValueExplicit([5, $r], 'KES', \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $sh->setCellValueExplicit([5, $r], 'KES', DataType::TYPE_STRING);
             $sh->setCellValue([6, $r], $bal / 100);
             $r++;
         }

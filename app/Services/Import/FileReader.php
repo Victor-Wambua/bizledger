@@ -2,9 +2,9 @@
 
 namespace App\Services\Import;
 
+use App\Exceptions\DomainError;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as XlDate;
-use App\Exceptions\DomainError;
 
 /** Reads a statement file into a list of string rows (header row included). */
 class FileReader
@@ -22,7 +22,7 @@ class FileReader
         }
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
         $head = file_get_contents($path, false, null, 0, 4);
-        if ($head === "%PDF") {
+        if ($head === '%PDF') {
             throw new DomainError('PDF statements are not supported yet (see docs/KNOWN-LIMITATIONS.md). Export CSV or Excel from your bank.');
         }
         if ($ext === 'xlsx' || $head === "PK\x03\x04") {

@@ -2,4 +2,6 @@
 
 namespace App\Services\Import;
 
-class DuplicateFileException extends \App\Exceptions\DomainError {}
+use App\Exceptions\DomainError;
+
+class DuplicateFileException extends DomainError {}

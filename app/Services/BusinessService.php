@@ -28,7 +28,7 @@ class BusinessService
 
     public function __construct(private CurrentBusiness $cur) {}
 
-    /** @param array<int,array{name:string,kind:string,opening_minor?:int}> $accounts */
+    /** @param array<int,array<string,mixed>> $accounts */
     public function create(User $owner, string $name, string $type, string $currency, int $fyStartMonth, array $accounts, bool $demo = false): Business
     {
         $name = trim($name);

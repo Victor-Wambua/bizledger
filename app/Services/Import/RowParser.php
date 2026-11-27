@@ -60,7 +60,7 @@ class RowParser
     }
 
     /**
-     * @return array{date:string,time:?string,description:string,reference:?string,amount_minor:int}|null  null = intentionally skipped
+     * @return array{date:string,time:?string,description:string,reference:?string,amount_minor:int}|null null = intentionally skipped
      */
     public function parse(array $row): ?array
     {

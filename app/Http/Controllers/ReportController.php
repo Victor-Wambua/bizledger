@@ -29,6 +29,7 @@ class ReportController extends Controller
             'expense-breakdown' => $rep->expenseBreakdown($from, $to),
             'outstanding' => $rep->outstandingInvoices(),
             'monthly' => ['months' => $rep->monthly(6, $to)],
+            default => abort(404),
         };
 
         return view('reports', ['tab' => $tab, 'data' => $data, 'month' => $month, 'from' => $from, 'to' => $to, 'locked' => PeriodLock::where('month', $month)->where('status', 'closed')->exists(), 'months' => collect(range(0, 8))->map(fn ($i) => now()->startOfMonth()->subMonths($i)->format('Y-m'))]);

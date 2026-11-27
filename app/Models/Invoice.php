@@ -4,7 +4,20 @@ namespace App\Models;
 
 use App\Tenancy\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $customer_id
+ * @property string $number
+ * @property Carbon $issue_date
+ * @property Carbon $due_date
+ * @property string $status
+ * @property int $total_minor
+ * @property-read Customer $customer
+ */
 class Invoice extends Model
 {
     use BelongsToBusiness, NoDelete;
@@ -16,17 +29,17 @@ class Invoice extends Model
         return ['issue_date' => 'date:Y-m-d', 'due_date' => 'date:Y-m-d', 'sent_at' => 'datetime', 'voided_at' => 'datetime'];
     }
 
-    public function customer()
+    public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
-    public function items()
+    public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class);
     }
 
-    public function allocations()
+    public function allocations(): HasMany
     {
         return $this->hasMany(PaymentAllocation::class);
     }

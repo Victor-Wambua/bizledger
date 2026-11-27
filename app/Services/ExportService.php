@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use Dompdf\Dompdf;
+use Illuminate\Http\Response;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,7 +34,7 @@ class ExportService
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function xlsx(string $filename, array $headers, array $rows, string $title = 'Export'): \Illuminate\Http\Response
+    public function xlsx(string $filename, array $headers, array $rows, string $title = 'Export'): Response
     {
         $ss = new Spreadsheet;
         $sh = $ss->getActiveSheet()->setTitle(mb_substr(preg_replace('/[\\\\\/?*\[\]:]/', ' ', $title), 0, 30));
@@ -42,7 +44,7 @@ class ExportService
             $c = 1;
             foreach ($row as $v) {
                 $v = self::safe($v);
-                $sh->setCellValueExplicit([$c++, $r], (string) $v, is_int($v) || is_float($v) ? \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_NUMERIC : \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                $sh->setCellValueExplicit([$c++, $r], (string) $v, is_int($v) || is_float($v) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
             }
             $r++;
         }
@@ -53,7 +55,7 @@ class ExportService
         return response($bin, 200, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition' => 'attachment; filename="'.$filename.'"']);
     }
 
-    public function pdf(string $filename, string $html): \Illuminate\Http\Response
+    public function pdf(string $filename, string $html): Response
     {
         $d = new Dompdf(['isRemoteEnabled' => false, 'isPhpEnabled' => false]);
         $d->loadHtml($html);
