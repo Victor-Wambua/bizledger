@@ -233,3 +233,4 @@ pre.q{background:var(--sunken);border-radius:var(--r-sm);padding:10px;overflow:a
 main:focus{outline:none}
 .qa .btn{flex:1;padding:0 10px}
 @media (max-width:767px){.mtop button.biz{width:100%;overflow:hidden}.mtop .biz .xs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.viewfinder{aspect-ratio:auto;min-height:150px;max-height:230px}

@@ -490,7 +490,7 @@ ${field('idesc', 'What is it for?', '<input id="idesc" type="text" placeholder="
     if (S.route === 'reconcile' && S.rtab !== 'matched') { const ids = reconList(); const i = ids.indexOf(S.sel); if (e.key === 'j' && i < ids.length - 1) { S.sel = ids[i + 1]; render(); } else if (e.key === 'k' && i > 0) { S.sel = ids[i - 1]; render(); } else if (e.key === 'a' && S.sel && !B.RECON[S.sel].kind.match(/none/)) { const b = $('[data-act=rapprove]'); if (b && !b.disabled) resolveRecon(S.sel, 'approved'); } else if (e.key === 'r' && S.sel) { const R = B.RECON[S.sel]; const b = $('[data-act=rreject],[data-act=rflag]'); if (b && !b.disabled) resolveRecon(S.sel, R.kind === 'duplicate' ? 'flagged' : 'rejected'); } }
     if (S.route === 'categorise') { const q = uncat(); if (!q.length) return; if (e.key === 'Enter') { const sg = suggest(q[0]); if (sg) doCat(sg.cat); } else if (/^[1-4]$/.test(e.key)) { const b = $$('[data-act=setcat]')[+e.key - 1]; if (b) b.click(); } else if (e.key === 's') skipCard(); else if (e.key === 'z' && S.undo) acts.undo(); }
   });
-  window.addEventListener('hashchange', () => { closeDrawer(); closeSheet(); render(true); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { closeDialog(); closeDrawer(); closeSheet(); render(true); window.scrollTo(0, 0); });
   try { const th = localStorage.getItem('bl-theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) { }
   if (!location.hash) location.hash = '#/login'; else render();
   window.BLAPP = { S, ask, balances, inMonth, sum, kes };
