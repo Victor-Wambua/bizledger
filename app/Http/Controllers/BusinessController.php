@@ -28,10 +28,10 @@ class BusinessController extends Controller
         $d = $r->validate([
             'name' => 'required|string|max:120', 'type' => 'required|string|max:40', 'currency' => 'required|in:'.implode(',', BusinessService::CURRENCIES),
             'fy_start_month' => 'required|integer|between:1,12',
-            'accounts' => 'required|array|min:1', 'accounts.*.name' => 'required|string|max:80', 'accounts.*.kind' => 'required|in:bank,mobile_money,cash',
-            'accounts.*.opening' => 'nullable|numeric|min:0',
+            'accounts' => 'required|array|min:1', 'accounts.*.name' => 'nullable|string|max:80', 'accounts.*.kind' => 'required|in:bank,mobile_money,cash',
+            'accounts.*.opening' => 'nullable|string|max:20',
         ]);
-        $accounts = collect($d['accounts'])->filter(fn ($a) => trim($a['name']) !== '')->map(fn ($a) => ['name' => $a['name'], 'kind' => $a['kind'], 'opening_minor' => Money::parse((string) ($a['opening'] ?? '0'), $d['currency'])->minor])->values()->all();
+        $accounts = collect($d['accounts'])->filter(fn ($a) => trim((string) ($a['name'] ?? '')) !== '')->map(fn ($a) => ['name' => $a['name'], 'kind' => $a['kind'], 'opening_minor' => Money::parse((string) ($a['opening'] ?? '0'), $d['currency'])->minor])->values()->all();
         $b = $svc->create($r->user(), $d['name'], $d['type'], $d['currency'], (int) $d['fy_start_month'], $accounts);
 
         return redirect()->route('dashboard', $b)->with('ok', 'Business created. Import a statement to get started.');
