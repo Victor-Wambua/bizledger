@@ -6,7 +6,7 @@
 <title>@yield('title', 'BizLedger') · BizLedger</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}">
-<script>try{var t=localStorage.getItem('bl-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="{{ asset('theme-init.js') }}"></script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -76,7 +76,7 @@
   <div class="field"><label for="c-receipt">Photo or PDF of the receipt</label><input id="c-receipt" type="file" name="receipt" accept="image/jpeg,image/png,application/pdf" capture="environment"><span class="hint">JPEG, PNG or PDF, up to 5 MB. Stored privately.</span></div>
   <div class="field"><label for="c-vendor">Vendor</label><input id="c-vendor" name="vendor" required autocomplete="off"></div>
   <div class="g2 grid" style="gap:12px"><div class="field"><label for="c-date">Date</label><input id="c-date" type="date" name="expense_date" value="{{ now()->toDateString() }}" required></div>
-  <div class="field"><label for="c-amt">Amount ({{ $biz->currency }})</label><input id="c-amt" name="amount" inputmode="decimal" required placeholder="0.00"></div></div>
+  <div class="field"><label for="c-amt">Amount ({{ $biz->currency }})</label><input id="c-amt" name="amount" inputmode="decimal" autocomplete="off" pattern="[0-9][0-9,]*(\.[0-9]{1,2})?" title="Numbers only, for example 1250 or 1,250.50" required placeholder="0.00"></div></div>
   <div class="field"><label for="c-cat">Category</label><select id="c-cat" name="category_id" required>@foreach(\App\Models\Category::where('kind','expense')->orderBy('name')->get() as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
   <div class="row"><button class="btn primary" style="flex:1">Save expense</button><button class="btn" type="button" data-close-sheet>Cancel</button></div>
  </form>

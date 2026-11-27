@@ -21,3 +21,23 @@ dl.kv{grid-template-columns:150px 1fr}
 .mono{font-family:var(--font-mono);font-size:12px}
 .print-only{display:none}
 @media print{.side,.top,.mtop,.mnav,.sim,.no-print{display:none!important}.app{display:block}}
+/* Mobile fixes from the UX review: grid children may shrink, card-tables fill their wrapper */
+.grid>*,.page>*{min-width:0}
+@media (max-width:767px){
+ .tbl-cards tbody{display:block}
+ .tbl-cards tr{width:100%}
+ .tbl-wrap{max-width:100%}
+}
+@media (max-width:767px){
+ .tbl-cards td.c-desc{order:-1;word-break:break-word}
+ .page-h>.grow{flex:1 1 260px}
+}
+@media (max-width:767px){
+ .tbl-fit table{font-size:12.5px}
+ .tbl-fit td,.tbl-fit th{padding:9px 7px}
+ .tbl-fit th{letter-spacing:.02em}
+}
+@media (max-width:767px){
+ .filters .sel[type=search]{flex:1 1 100%}
+ .filters select.sel,.filters input[type=month].sel{flex:1 1 calc(50% - 8px);min-width:0}
+}

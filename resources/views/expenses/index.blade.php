@@ -13,7 +13,7 @@
 <dialog id="dlg-exp"><form method="post" action="{{ route('expenses.store',$biz) }}" enctype="multipart/form-data" data-validate>@csrf
  <div class="dh"><h2>Add expense</h2><button type="button" class="icon-btn" data-close-dialog aria-label="Close"><x-icon name="x"/></button></div><div class="db">
   <div class="field"><label for="ex-v">Vendor</label><input id="ex-v" name="vendor" required maxlength="120"></div>
-  <div class="grid g2" style="gap:12px"><div class="field"><label for="ex-d">Date</label><input id="ex-d" type="date" name="expense_date" value="{{ now()->toDateString() }}" required></div><div class="field"><label for="ex-a">Amount ({{ $biz->currency }})</label><input id="ex-a" name="amount" inputmode="decimal" required></div></div>
+  <div class="grid g2" style="gap:12px"><div class="field"><label for="ex-d">Date</label><input id="ex-d" type="date" name="expense_date" value="{{ now()->toDateString() }}" required></div><div class="field"><label for="ex-a">Amount ({{ $biz->currency }})</label><input id="ex-a" name="amount" inputmode="decimal" autocomplete="off" pattern="[0-9][0-9,]*(\.[0-9]{1,2})?" title="Numbers only, for example 1250 or 1,250.50" required></div></div>
   <div class="field"><label for="ex-c">Category</label><select id="ex-c" name="category_id" required>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
   <div class="field"><label for="ex-r">Receipt (JPEG, PNG or PDF, up to 5 MB)</label><input id="ex-r" type="file" name="receipt" accept="image/jpeg,image/png,application/pdf"></div>
   <div class="field"><label for="ex-n">Notes</label><input id="ex-n" name="notes" maxlength="300"></div></div>

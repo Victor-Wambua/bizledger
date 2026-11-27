@@ -3,7 +3,7 @@
 @section('content')
 @php($tabs=['cash-flow'=>'Cash flow','income-expense'=>'Income & expenses','expense-breakdown'=>'Expense breakdown','outstanding'=>'Outstanding','monthly'=>'Monthly trend'])
 <div class="page-h"><div class="grow"><h1>Reports</h1><p>Computed from your transactions; each total links to the records behind it.</p></div>
- <form method="get" class="row"><label class="sr" for="mo">Month</label><select id="mo" name="month" class="sel" onchange="this.form.submit()">@foreach($months as $m)<option value="{{ $m }}" @selected($m===$month)>{{ \Illuminate\Support\Carbon::parse($m.'-01')->format('F Y') }}</option>@endforeach</select><noscript><button class="btn sm">Go</button></noscript>
+ <form method="get" class="row"><label class="sr" for="mo">Month</label><select id="mo" name="month" class="sel" data-autosubmit>@foreach($months as $m)<option value="{{ $m }}" @selected($m===$month)>{{ \Illuminate\Support\Carbon::parse($m.'-01')->format('F Y') }}</option>@endforeach</select><noscript><button class="btn sm">Go</button></noscript>
   <span class="chip {{ $locked?'ok':'info' }}">{{ $locked ? '🔒 Closed' : 'Open' }}</span></form></div>
 <div class="tabs" role="tablist">@foreach($tabs as $k=>$l)<a role="tab" class="tab" style="text-decoration:none;display:inline-flex;align-items:center" aria-selected="{{ $tab===$k?'true':'false' }}" href="{{ route('reports',[$biz,$k,'month'=>$month]) }}">{{ $l }}</a>@endforeach</div>
 @if($tab==='cash-flow')
@@ -17,10 +17,10 @@
  <div class="card"><h2 class="dbl">Weekly cash flow</h2>@include('partials.cashflow-chart',['weekly'=>$data['weekly']])</div>
  <p class="no-print">@if($cur->can('export'))<a class="btn" href="{{ route('export',[$biz,'cash-flow','csv','month'=>$month]) }}">CSV</a> <a class="btn" href="{{ route('export',[$biz,'cash-flow','xlsx','month'=>$month]) }}">Excel</a> <a class="btn" href="{{ route('export',[$biz,'cash-flow','pdf','month'=>$month]) }}">PDF</a>@endif</p>
 @elseif($tab==='income-expense')
- <div class="tbl-wrap"><table><thead><tr><th>Category</th><th class="num">Income</th><th class="num">Expense</th><th class="num">Transactions</th></tr></thead><tbody>
- @foreach($data['categories'] as $c)<tr><td>{{ $c['category'] }}</td><td class="num">@if($c['income_minor'])<x-money :v="$c['income_minor']"/>@endif</td><td class="num">@if($c['expense_minor'])<x-money :v="$c['expense_minor']"/>@endif</td><td class="num">{{ $c['count'] }}</td></tr>@endforeach
- <tr class="total"><td>Total</td><td class="num" data-testid="ie-income"><x-money :v="$data['income_minor']"/></td><td class="num" data-testid="ie-expense"><x-money :v="$data['expense_minor']"/></td><td class="num">{{ $data['transactions'] }}</td></tr>
- <tr class="total"><td>Profit estimate</td><td class="num" colspan="2" data-testid="ie-profit"><x-money :v="$data['profit_estimate_minor']" :signed="true"/></td><td></td></tr></tbody></table></div>
+ <div class="tbl-wrap tbl-fit"><table><thead><tr><th>Category</th><th class="num">Income</th><th class="num">Expense</th><th class="num hide-m">Transactions</th></tr></thead><tbody>
+ @foreach($data['categories'] as $c)<tr><td>{{ $c['category'] }}</td><td class="num">@if($c['income_minor'])<x-money :v="$c['income_minor']"/>@endif</td><td class="num">@if($c['expense_minor'])<x-money :v="$c['expense_minor']"/>@endif</td><td class="num hide-m">{{ $c['count'] }}</td></tr>@endforeach
+ <tr class="total"><td>Total</td><td class="num" data-testid="ie-income"><x-money :v="$data['income_minor']"/></td><td class="num" data-testid="ie-expense"><x-money :v="$data['expense_minor']"/></td><td class="num hide-m">{{ $data['transactions'] }}</td></tr>
+ <tr class="total"><td>Profit estimate</td><td class="num" colspan="2" data-testid="ie-profit"><x-money :v="$data['profit_estimate_minor']" :signed="true"/></td><td class="hide-m"></td></tr></tbody></table></div>
  <p class="small"><a href="{{ route('transactions.index',[$biz,'from'=>$from,'to'=>$to]) }}">Reconciles to {{ $data['transactions'] }} transactions · view them</a> (transfers excluded)</p>
  <div class="card" style="margin-top:12px"><h2 class="dbl">Assumptions behind the profit estimate</h2><ul>@foreach($data['assumptions'] as $a)<li>{{ $a }}</li>@endforeach</ul></div>
  <p class="no-print">@if($cur->can('export'))<a class="btn" href="{{ route('export',[$biz,'income-expense','csv','month'=>$month]) }}">CSV</a> <a class="btn" href="{{ route('export',[$biz,'income-expense','xlsx','month'=>$month]) }}">Excel</a> <a class="btn" href="{{ route('export',[$biz,'income-expense','pdf','month'=>$month]) }}">PDF</a>@endif</p>
@@ -32,12 +32,12 @@
  <p class="small">Total <b><x-money :v="$data['total_minor']"/></b> · <a href="{{ route('transactions.index',[$biz,'from'=>$from,'to'=>$to]) }}">view records</a></p></div>
 @elseif($tab==='outstanding')
  <div class="grid g4 keep2" style="margin-bottom:16px">@foreach($data['buckets'] as $b=>$v)<div class="card tight kpi"><div class="l">{{ $b==='current'?'Not yet due':$b.' days late' }}</div><div class="v"><x-money :v="$v"/></div></div>@endforeach</div>
- <div class="tbl-wrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th class="num">Days late</th><th class="num">Outstanding</th></tr></thead><tbody>
+ <div class="tbl-wrap tbl-fit"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th class="num">Days late</th><th class="num">Outstanding</th></tr></thead><tbody>
  @forelse($data['rows'] as $r)<tr><td><a href="{{ route('invoices.show',[$biz,$r['invoice']]) }}">{{ $r['number'] }}</a></td><td>{{ $r['customer'] }}</td><td>{{ $r['due'] }}</td><td class="num">{{ $r['days_late'] }}</td><td class="num"><x-money :v="$r['outstanding_minor']"/></td></tr>@empty<tr><td colspan="5" class="muted">Nothing outstanding.</td></tr>@endforelse
  <tr class="total"><td colspan="4">Total outstanding</td><td class="num"><x-money :v="$data['total_minor']"/></td></tr></tbody></table></div>
  <p class="no-print">@if($cur->can('export'))<a class="btn" href="{{ route('export',[$biz,'outstanding','csv']) }}">CSV</a> <a class="btn" href="{{ route('export',[$biz,'outstanding','pdf']) }}">PDF</a>@endif</p>
 @else
- <div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th><th class="num">Income vs prior</th><th class="num">Expenses vs prior</th></tr></thead><tbody>
+ <div class="tbl-wrap tbl-fit"><table><thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th><th class="num">Income vs prior</th><th class="num">Expenses vs prior</th></tr></thead><tbody>
  @foreach($data['months'] as $m)<tr><td>{{ $m['label'] }}</td><td class="num"><x-money :v="$m['income_minor']"/></td><td class="num"><x-money :v="$m['expense_minor']"/></td><td class="num"><x-money :v="$m['net_minor']" :signed="true"/></td><td class="num">{{ $m['income_change_pct']!==null ? $m['income_change_pct'].'%' : '—' }}</td><td class="num">{{ $m['expense_change_pct']!==null ? $m['expense_change_pct'].'%' : '—' }}</td></tr>@endforeach</tbody></table></div>
  <p class="small muted">Trends compare calendar months on a cash basis; the current month is partial.</p>
 @endif

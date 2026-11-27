@@ -33,7 +33,7 @@
  <div class="db">
   <div class="field"><label for="ce-a">Account</label><select id="ce-a" name="account_id">@foreach($accounts as $a)<option value="{{ $a->id }}" @selected($a->kind==='cash')>{{ $a->name }}</option>@endforeach</select></div>
   <div class="grid g2" style="gap:12px"><div class="field"><label for="ce-d">Date</label><input id="ce-d" type="date" name="date" value="{{ now()->toDateString() }}" required></div><div class="field"><label for="ce-dir">Money</label><select id="ce-dir" name="direction"><option value="in">In (received)</option><option value="out">Out (paid)</option></select></div></div>
-  <div class="field"><label for="ce-amt">Amount</label><input id="ce-amt" name="amount" inputmode="decimal" required placeholder="0.00"></div>
+  <div class="field"><label for="ce-amt">Amount</label><input id="ce-amt" name="amount" inputmode="decimal" autocomplete="off" pattern="[0-9][0-9,]*(\.[0-9]{1,2})?" title="Numbers only, for example 1250 or 1,250.50" required placeholder="0.00"></div>
   <div class="field"><label for="ce-desc">Description</label><input id="ce-desc" name="description" required maxlength="200"></div>
   <div class="field"><label for="ce-cat">Category</label><select id="ce-cat" name="category_id"><option value="">Decide later</option>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
  </div>

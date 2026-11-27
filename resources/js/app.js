@@ -29,6 +29,10 @@
   $$('[data-dialog]').forEach(b => b.addEventListener('click', () => { const d = document.getElementById(b.dataset.dialog); d && d.showModal(); }));
   $$('[data-close-dialog]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('dialog').close(); }));
 
+  // auto-submit selects and print buttons (no inline handlers)
+  $$('select[data-autosubmit]').forEach(s => s.addEventListener('change', () => s.form && s.form.submit()));
+  $$('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
+
   // client-side validation hints (server is authoritative)
   $$('form[data-validate]').forEach(f => f.addEventListener('submit', e => {
     if (!f.checkValidity()) { e.preventDefault(); f.reportValidity(); }

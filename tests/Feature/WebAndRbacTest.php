@@ -175,3 +175,16 @@ it('cannot demote the last owner or invite someone as owner', function () {
     expect(fn () => app(BusinessService::class)->changeRole($owner, 'viewer'))->toThrow(InvalidArgumentException::class)
         ->and(fn () => app(BusinessService::class)->invite('x@example.test', 'owner'))->toThrow(InvalidArgumentException::class);
 });
+
+it('serves pages without inline scripts or inline event handlers (CSP-safe)', function () {
+    foreach (['', '/reports/income-expense', '/import', '/expenses'] as $path) {
+        $html = $this->actingAs(($this->u)('owner'))->get($this->p.$path)->getContent();
+        expect($html)->not->toMatch('/\son[a-z]+="/i')
+            ->and($html)->not->toMatch('/<script(?![^>]*\ssrc=)[^>]*>/i');
+    }
+});
+
+it('gives money inputs a numeric keyboard and a plain-language pattern hint', function () {
+    $this->actingAs(($this->u)('owner'))->get($this->p.'/expenses')
+        ->assertSee('inputmode="decimal"', false)->assertSee('Numbers only, for example 1250', false);
+});

@@ -18,7 +18,7 @@
 </div>
 @endif
 <div class="card" style="margin-top:16px"><h2 class="dbl">Recent imports</h2>
-<div class="tbl-wrap"><table><thead><tr><th>When</th><th>File</th><th>Account</th><th class="num">New</th><th class="num">Duplicates</th><th class="num">Failed</th></tr></thead><tbody>
-@forelse($batches as $b)<tr><td>{{ $b->created_at->format('j M H:i') }}</td><td><a href="{{ route('import.batch',[$biz,$b]) }}">{{ $b->filename }}</a></td><td>{{ $b->account->name }}</td><td class="num">{{ $b->rows_new }}</td><td class="num">{{ $b->rows_duplicate }}</td><td class="num">{{ $b->rows_failed }}</td></tr>
+<div class="tbl-wrap tbl-cards"><table><thead><tr><th>When</th><th>File</th><th>Account</th><th class="num">New</th><th class="num">Duplicates</th><th class="num">Failed</th></tr></thead><tbody>
+@forelse($batches as $b)<tr><td class="c-meta">{{ $b->created_at->format('j M Y, H:i') }}</td><td class="c-desc"><a href="{{ route('import.batch',[$biz,$b]) }}">{{ $b->filename }}</a></td><td class="c-meta">{{ $b->account->name }}</td><td class="c-meta only-m">{{ $b->rows_new }} new · {{ $b->rows_duplicate }} duplicates · {{ $b->rows_failed }} failed</td><td class="num hide-m">{{ $b->rows_new }}</td><td class="num hide-m">{{ $b->rows_duplicate }}</td><td class="num hide-m">{{ $b->rows_failed }}</td></tr>
 @empty<tr><td colspan="6" class="muted">Nothing imported yet.</td></tr>@endforelse</tbody></table></div></div>
 @endsection

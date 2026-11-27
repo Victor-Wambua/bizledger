@@ -14,7 +14,7 @@
   <div class="field"><label for="iv-c">Customer</label><input id="iv-c" name="customer" list="custs" required maxlength="120" autocomplete="off"><datalist id="custs">@foreach($customers as $c)<option value="{{ $c->name }}">@endforeach</datalist></div>
   <div class="grid g2" style="gap:12px"><div class="field"><label for="iv-i">Issue date</label><input id="iv-i" type="date" name="issue_date" value="{{ now()->toDateString() }}" required></div><div class="field"><label for="iv-d">Due date</label><input id="iv-d" type="date" name="due_date" value="{{ now()->addDays(14)->toDateString() }}" required></div></div>
   <div class="field"><label for="iv-t">Description</label><input id="iv-t" name="description" required maxlength="200"></div>
-  <div class="field"><label for="iv-a">Amount ({{ $biz->currency }})</label><input id="iv-a" name="amount" inputmode="decimal" required placeholder="0.00"></div>
+  <div class="field"><label for="iv-a">Amount ({{ $biz->currency }})</label><input id="iv-a" name="amount" inputmode="decimal" autocomplete="off" pattern="[0-9][0-9,]*(\.[0-9]{1,2})?" title="Numbers only, for example 1250 or 1,250.50" required placeholder="0.00"></div>
   <p class="xs muted">Saved as a draft. Mark it sent when you share it.</p></div>
  <div class="df"><button type="button" class="btn" data-close-dialog>Cancel</button><button class="btn primary">Save draft</button></div></form></dialog>
 @endif
