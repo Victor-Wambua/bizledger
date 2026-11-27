@@ -27,7 +27,7 @@
   @include('partials.cashflow-chart',['weekly'=>$weekly])
  </div>
  <div class="card"><h2 class="dbl">Needs you</h2>
-  <div class="task"><span class="grow">Transactions to review <br><span class="xs muted">Reconcile matches and unmatched lines</span></span><span class="chip {{ $needs['reconcile'] ? 'warn' : 'ok' }}">{{ $needs['reconcile'] ?: 'None' }}</span><a class="btn sm" href="{{ route('reconcile',$biz) }}">Review</a></div>
+  <div class="task"><span class="grow">Transactions to review <br><span class="xs muted">Proposed matches waiting for you · {{ $needs['unmatched'] }} unmatched lines</span></span><span class="chip {{ $needs['reconcile'] ? 'warn' : 'ok' }}">{{ $needs['reconcile'] ?: 'None' }}</span><a class="btn sm" href="{{ route('reconcile',$biz) }}">Review</a></div>
   <div class="task"><span class="grow">Uncategorised <br><span class="xs muted">Teach BizLedger once, it remembers</span></span><span class="chip {{ $needs['categorise'] ? 'warn' : 'ok' }}">{{ $needs['categorise'] ?: 'None' }}</span><a class="btn sm" href="{{ route('categorise',$biz) }}">Sort</a></div>
   <div class="task"><span class="grow">Overdue invoices</span><span class="chip {{ $needs['overdue'] ? 'bad' : 'ok' }}">{{ $needs['overdue'] ?: 'None' }}</span><a class="btn sm" href="{{ route('invoices.index',[$biz,'status'=>'overdue']) }}">Open</a></div>
   @if($needs['approvals'])<div class="task"><span class="grow">Waiting for approval</span><span class="chip warn">{{ $needs['approvals'] }}</span><a class="btn sm" href="{{ route('reconcile',$biz) }}">Open</a></div>@endif

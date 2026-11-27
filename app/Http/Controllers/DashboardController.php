@@ -25,7 +25,8 @@ class DashboardController extends Controller
         return view('dashboard', [
             'has' => $has, 'pos' => $pos, 'mtd' => $mtd, 'owed' => $owed, 'weekly' => $has ? $rep->weekly($today) : [],
             'needs' => [
-                'reconcile' => Transaction::whereIn('recon_state', ['needs_review', 'unmatched'])->whereNull('transfer_group')->whereNull('reverses_id')->where('kind', '!=', 'reversal')->count(),
+                'reconcile' => Transaction::where('recon_state', 'needs_review')->whereNull('transfer_group')->whereNull('reverses_id')->where('kind', '!=', 'reversal')->count(),
+                'unmatched' => Transaction::where('recon_state', 'unmatched')->whereNull('transfer_group')->whereNull('reverses_id')->where('kind', '!=', 'reversal')->count(),
                 'categorise' => $info['uncategorised'], 'overdue' => $info['invoices_overdue'],
                 'approvals' => ApprovalRequest::where('status', 'pending')->count(),
                 'open_month' => PeriodLock::where('status', 'closed')->count() === 0,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\DomainError;
 use App\Models\Account;
 use App\Models\ImportBatch;
 use App\Models\ImportProfile;
@@ -58,6 +59,9 @@ class ImportController extends Controller
         $key = $r->input('format_key', $s['format_key']);
         try {
             $batch = $engine->import(Account::findOrFail($s['account_id']), $path, $s['name'], $mapping ? null : ($key ?: null), $mapping ?? $profile?->mapping, $profile);
+        } catch (DomainError|\InvalidArgumentException $e) {
+            // The preview URL is POST-only, so go back to the import page (not back()).
+            return redirect()->route('import', app(CurrentBusiness::class)->business())->with('error', $e->getMessage());
         } finally {
             Storage::disk('private')->delete($s['tmp']);
             $r->session()->forget('import');

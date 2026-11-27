@@ -33,3 +33,4 @@ node_modules/
 /storage/logs/*
 /tools/node_modules
 /tools/test-results
+/e2e/node_modules

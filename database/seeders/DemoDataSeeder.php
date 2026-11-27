@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Account;
 use App\Models\CategorisationRule;
 use App\Models\Category;
+use App\Models\ReconciliationMatch;
 use App\Models\User;
 use App\Services\BusinessService;
 use App\Services\ExpenseService;
@@ -124,11 +125,12 @@ class DemoDataSeeder extends Seeder
                 $inv->send($invoices[$i]);
             }
         }
-        // Bank receipts: some exact, one part-paid, plus the hand-crafted review items.
-        foreach ([[10, 1.0], [14, 1.0], [20, 1.0], [26, 0.5]] as [$n, $frac]) {
+        // Bank receipts: most invoices get paid (invoice 26 only partly, so a review item remains).
+        for ($n = 1; $n <= 34; $n++) {
             $i = $invoices[$n];
+            $frac = $n === 26 ? 0.5 : 1.0;
             $paid = (int) round($i->total_minor * $frac);
-            $bank[] = [date('Y-m-d', strtotime($i->due_date->toDateString().' +1 days')), '10:05', 'TRF '.strtoupper($i->customer->name).' REF '.str_replace('-', '', $i->number).($frac < 1 ? ' PART' : ''), 'BNK'.(++$bn), $paid];
+            $bank[] = [date('Y-m-d', strtotime($i->issue_date->toDateString().' +'.(3 + $n % 9).' days')), '10:05', 'TRF '.strtoupper($i->customer->name).' REF '.str_replace('-', '', $i->number).($frac < 1 ? ' PART' : ''), 'BNK'.(++$bn), $paid];
         }
         $bank[] = [date('Y-m-d', strtotime($today.' -3 days')), '09:30', 'TRF ACME BUILDERS LTD REF INV1038', 'BNK72001', $invoices[38]->total_minor];
         $mp[] = [date('Y-m-d', strtotime($today.' -2 days')), '14:02', 'Customer Payment from 07•• ••• 118 - J. Otieno', 'SYN9Q2R1X', 32000 * $K];
@@ -172,7 +174,19 @@ class DemoDataSeeder extends Seeder
         $bank2 = Account::where('name', 'Sample Bank — Current')->first();
         $tx->recordCash($bank2, date('Y-m-d', strtotime($today.' -19 days')), -38500 * $K, 'EFT TO NJUGUNA ELECTRICAL (synthetic)', $cat('Repairs'), 'BNK55120');
 
-        app(ReconciliationService::class)->scan();
+        $recon = app(ReconciliationService::class);
+        $recon->scan();
+        // The owner approves every high-confidence invoice match (score 85+); lower scores stay for review.
+        foreach (ReconciliationMatch::where('target_type', 'invoice')->where('score', '>=', 85)->where('state', 'proposed')->get() as $m) {
+            if ($m->transaction->reference === 'BNK72001') {
+                continue; // kept as the hand-crafted review item
+            }
+            try {
+                $recon->confirm($m->fresh());
+            } catch (\Throwable) {
+                // already resolved through another candidate
+            }
+        }
         // Close the two oldest full months to demonstrate period locks.
         $months = array_unique(array_map(fn ($e) => substr($e[0], 0, 7), $bank));
         sort($months);

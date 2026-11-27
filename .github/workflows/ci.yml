@@ -1,0 +1,33 @@
+# CI definition (not pushed or executed anywhere yet).
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: mbstring, gd, zip, pdo_sqlite, fileinfo, intl, coverage: pcov }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: npm ci && npm run build
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: composer audit
+      - run: npm audit --omit=dev
+      - run: vendor/bin/pest --coverage --min=0
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: mbstring, gd, zip, pdo_sqlite, fileinfo, intl }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: composer install --no-interaction && cp .env.example .env && php artisan key:generate && npm ci && npm run build
+      - run: touch database/database.sqlite && php artisan migrate --force
+      - run: (php -S localhost:4341 -t public server.php &) && sleep 2
+      - run: cd e2e && npm ci && npx playwright install --with-deps chromium && CHROME="$(node -e "console.log(require('playwright').chromium.executablePath())")" node flow.mjs

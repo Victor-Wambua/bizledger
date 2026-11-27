@@ -1,0 +1,13 @@
+# Known limitations (honest list)
+- Not production ready; staging/pilot only; no real data should be loaded before legal/privacy review.
+- No TOTP MFA; no password reset/email verification; no email delivery (invitations are copy-link; invoices are not emailed).
+- PDF statements unsupported. Import layouts are synthetic and unverified against real banks/M-Pesa; M-Pesa paybill/till portal CSV not covered.
+- No VAT, multi-currency, invoice PDF/branding/numbering settings, credit notes, bank-feed APIs, accounting-software integrations.
+- Categorise: swipe is implemented with touch events but was only tested by mouse/emulation, not on a physical device; the "Z undo" key from the design is not implemented (use the transaction page); no notifications bell; no approver queue page beyond the Reconcile banner.
+- Reconciliation weights are judgement, untested on real statements; matching considers invoices, expenses (receipts via expenses), duplicates and own-account transfers; cashbook-to-bank matching is via transfer detection only.
+- Search on Postgres would be case-sensitive (LIKE); Postgres/Docker/CI files never executed.
+- Receipt upload: no OCR/auto-fill; the "viewfinder" is the device file/camera picker.
+- Accessibility: not audited with a screen reader; contrast comes from the design tokens (verified in Phase A).
+- Coverage percentage could not be measured: no coverage driver (Xdebug/PCOV) on this machine and none was installed. Test counts are real; no coverage figure is claimed.
+- Performance: 10,000-row import measured on SQLite only (docs/perf-result.json); not measured on Postgres or concurrent load.
+- No pilot has been run; reconciliation-time reduction is NOT demonstrated (see PILOT.md).

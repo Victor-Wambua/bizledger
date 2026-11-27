@@ -54,7 +54,7 @@ function denied($r): void
 }
 
 it('enforces the role matrix on actions', function () {
-    $tx = Transaction::withoutGlobalScopes()->where('business_id', $this->biz->id)->whereNull('category_id')->first();
+    $tx = Transaction::withoutGlobalScopes()->where('business_id', $this->biz->id)->whereNull('category_id')->where('posted_on', '>=', '2026-10-01')->first();
     $cat = Category::withoutGlobalScopes()->where('business_id', $this->biz->id)->where('name', 'Rent')->first();
     // viewer: cannot categorise, import, create invoices, lock periods, invite
     $v = ($this->u)('viewer');

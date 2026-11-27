@@ -1,8 +1,7 @@
-# BizLedger — STATUS
-Phase A (design): **complete, see honest gaps in design/design-review.md**. Phase B (build): not started.
-- Design package: `design/*.md`, `design/wireframes/`, `design/hifi/`, `design/prototype/`, `design/screenshots/`.
-- Prototype: `node tools/serve.mjs design 4340` → http://localhost:4340/prototype/
-- Verification: click-through 131/131 checks, 0 console errors; contrast 42 token pairs + 3,134 rendered text samples, 0 failures (see design/prototype.md, design/accessibility.md).
-- Tooling: `tools/` (Playwright scripts; `npm i` inside `tools/` to restore `node_modules`).
-- Data: all demo data synthetic. Not a bank/lender/payment processor. No compliance claims.
-- Next: Phase B research confirmation → PRD/schema/API → foundation.
+# BizLedger STATUS
+Phase A (design): complete. Phase B (build): **MVP built; staging/pilot-ready candidate, not production ready.**
+- App: Laravel 13 / PHP 8.4 / SQLite dev. Run: see README (`php -S localhost:4341 -t public server.php`).
+- Tests: 180 Pest tests (3,268 assertions) pass; Pint, Larastan level 5, composer audit, npm audit clean; browser e2e 25/25 (desktop journey + mobile). 10,000-row import measured 0.3-0.6 s on SQLite. Coverage % NOT measured (no driver).
+- Screenshots: docs/screenshots (desktop+mobile, light+dark, compare-* vs design).
+- Not built / outstanding: TOTP MFA, PDF statements, email delivery, real integrations, VAT, pilot. Docker/compose/CI written, never run. See docs/KNOWN-LIMITATIONS.md and docs/ACCEPTANCE-REPORT.md.
+- Nothing pushed, nothing deployed.

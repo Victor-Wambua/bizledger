@@ -1,0 +1,10 @@
+/node_modules
+/vendor
+.env
+/storage/logs
+/database/*.sqlite
+/tests
+/e2e
+/tools
+/design
+.git
