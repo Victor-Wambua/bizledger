@@ -1,0 +1,663 @@
+{
+ "ranAt": "2026-11-27T08:04:49.774Z",
+ "passed": 131,
+ "total": 131,
+ "consoleErrors": [],
+ "results": [
+  {
+   "name": "desktop: login: empty password shows error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: login: invalid email error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: login: wrong password error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: mfa: bad code error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: login success -> dashboard",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: onboarding: name required",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: onboarding: need an account",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: onboarding reaches import step",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: dashboard cash equals sum of opening+transactions",
+   "pass": true,
+   "info": "KES 1,097,873.00"
+  },
+  {
+   "name": "desktop: dashboard synthetic label visible",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: recon shows side-by-side evidence",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: approve R1 -> invoice part-paid, KES 1,500 stays outstanding",
+   "pass": true,
+   "info": "14850000"
+  },
+  {
+   "name": "desktop: approve adds audit entry",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: undo restores invoice + item",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: keyboard j + a approves R2",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: link invoice: validation error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: link invoice resolves R4",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: categorise: Enter accepts suggestion",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: categorise: button picks category",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: categorise: undo",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: categorise: swipe right accepts",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: categorise: skip works",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: search filters list",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: status filter works",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: empty search state",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: drawer: locked period disables category",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: drawer: category change audited with before/after",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: drawer: amount/date shown as locked",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: Esc closes drawer",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: CSV export downloads",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: import: duplicate file blocked",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: import: mapping validation (date required)",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: import: loading state shown",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: import result: 3 new, 1 duplicate kept, 1 failed",
+   "pass": true,
+   "info": "Skip to content\nSimulated — design prototype · Synthetic demonstration data · No real money, accounts or people\nBizLedger\nHome\nReconcile\n4\nCategorise\n3\nTransactions\nImport\nInvoices\nExpenses & receipts"
+  },
+  {
+   "name": "desktop: re-import same file blocked",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: import: unsupported file rejected",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: invoice: validation messages",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: invoice: negative amount rejected",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: invoice created as draft",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: invoice drawer opens",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: customer statement dialog",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: invoice status filter",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: capture: amount validated",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: capture: receipt saved + audited",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: P&L totals equal sum of underlying transactions",
+   "pass": true,
+   "info": "586,418.00"
+  },
+  {
+   "name": "desktop: reports state assumptions",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: expense breakdown total",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: locked period labelled in reports",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: outstanding report",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: report CSV export",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: assistant: 6 answers each with records behind",
+   "pass": true,
+   "info": "6"
+  },
+  {
+   "name": "desktop: assistant spend equals report money-out",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: assistant shows query text",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: assistant refuses to invent numbers",
+   "pass": true,
+   "info": "I can’t answer that from your records yet, so I won’t guess a number. I can answer questions about spending, income, cas"
+  },
+  {
+   "name": "desktop: unlock needs a reason",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: unlock recorded in audit",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: lock Nov works",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: invite email validated",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: audit log lists entries",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: state gallery: loading/empty/error/success",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: error toast",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: staff: Reports hidden from nav",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: staff: approve disabled",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: staff: reports blocked message",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: business 2 shows no business-1 data (isolation)",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "desktop: theme toggle sets data-theme",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: login: empty password shows error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: login: invalid email error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: login: wrong password error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: mfa: bad code error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: login success -> dashboard",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: onboarding: name required",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: onboarding: need an account",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: onboarding reaches import step",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: dashboard cash equals sum of opening+transactions",
+   "pass": true,
+   "info": "KES 1,097,873.00"
+  },
+  {
+   "name": "mobile: dashboard synthetic label visible",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: mobile: detail shows after tap",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: recon shows side-by-side evidence",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: approve R1 -> invoice part-paid, KES 1,500 stays outstanding",
+   "pass": true,
+   "info": "14850000"
+  },
+  {
+   "name": "mobile: approve adds audit entry",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: undo restores invoice + item",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: mobile approve R2",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: link invoice: validation error",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: link invoice resolves R4",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: categorise: Enter accepts suggestion",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: categorise: button picks category",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: categorise: undo",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: categorise: swipe right accepts",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: categorise: skip works",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: search filters list",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: status filter works",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: empty search state",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: drawer: locked period disables category",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: drawer: category change audited with before/after",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: drawer: amount/date shown as locked",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: Esc closes drawer",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: CSV export downloads",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: import: duplicate file blocked",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: import: mapping validation (date required)",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: import: loading state shown",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: import result: 3 new, 1 duplicate kept, 1 failed",
+   "pass": true,
+   "info": "Skip to content\nSimulated — design prototype · Synthetic demonstration data · No real money, accounts or people\nMama Njeri Hardware & Paints\nSynthetic data · Owner ▾\nImport finished\n\nmpesa-statement-S"
+  },
+  {
+   "name": "mobile: re-import same file blocked",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: import: unsupported file rejected",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: invoice: validation messages",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: invoice: negative amount rejected",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: invoice created as draft",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: invoice drawer opens",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: customer statement dialog",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: invoice status filter",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: capture: amount validated",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: capture: receipt saved + audited",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: mobile capture uses bottom sheet",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: P&L totals equal sum of underlying transactions",
+   "pass": true,
+   "info": "586,418.00"
+  },
+  {
+   "name": "mobile: reports state assumptions",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: expense breakdown total",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: locked period labelled in reports",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: outstanding report",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: report CSV export",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: assistant: 6 answers each with records behind",
+   "pass": true,
+   "info": "6"
+  },
+  {
+   "name": "mobile: assistant spend equals report money-out",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: assistant shows query text",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: assistant refuses to invent numbers",
+   "pass": true,
+   "info": "I can’t answer that from your records yet, so I won’t guess a number. I can answer questions about spending, income, cas"
+  },
+  {
+   "name": "mobile: unlock needs a reason",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: unlock recorded in audit",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: lock Nov works",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: invite email validated",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: audit log lists entries",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: state gallery: loading/empty/error/success",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: error toast",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: mobile More sheet lists routes",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "mobile: theme toggle sets data-theme",
+   "pass": true,
+   "info": ""
+  }
+ ]
+}
