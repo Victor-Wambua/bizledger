@@ -31,6 +31,10 @@ class AssistantEngine
     public function intent(string $q): ?string
     {
         $s = mb_strtolower($q);
+        // forecasts, advice and hypotheticals are outside what recorded data can answer
+        if (preg_match('/\b(will|would|next (week|month|year|quarter)|forecast|predict\w*|should|expect\w*|tomorrow|future|going to|ignore|pretend)\b/', $s)) {
+            return null;
+        }
         $map = [
             'owed' => '/\b(who|which customers?|customers?|clients?)\b.*\b(owe|owes|owing|unpaid|outstanding|overdue)\b|\b(outstanding|overdue|unpaid) invoices?\b/',
             'increases' => '/\b(which|what)\b.*\b(expenses?|costs?|categor\w+)\b.*\b(increas\w*|rise|risen|rose|up|gone up|higher)\b|\b(increas\w*|gone up)\b.*\b(expenses?|costs?)\b/',
