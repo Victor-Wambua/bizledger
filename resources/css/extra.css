@@ -1,0 +1,23 @@
+/* Application-specific additions on top of the design-system CSS. */
+.banner > div{flex:1}
+.main .page{max-width:1280px}
+dl.kv{grid-template-columns:150px 1fr}
+.scrim.hide,.sheet.hide{display:none}
+.sheet{max-height:92vh;overflow:auto}
+.sheet .nav a{min-height:48px}
+@media (min-width:768px){.sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);border-radius:var(--r-lg);border:1px solid var(--line-strong)}}
+.inline-form{display:inline}
+.stack-sm>*+*{margin-top:8px}
+.pager{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.pager a,.pager span{min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-pill);text-decoration:none;font-size:var(--fs-sm)}
+.pager .active{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.auth-wrap{max-width:440px;margin:48px auto;padding:0 16px}
+.field .err{display:block}
+.bar-row{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;padding:6px 0;font-size:var(--fs-sm)}
+@media (max-width:767px){.bar-row{grid-template-columns:1fr 90px}.bar-row .bar{grid-column:1/-1;order:3}}
+.biz-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;text-decoration:none;color:inherit}
+.biz-card:hover{background:var(--sunken)}
+.tbl-wrap table.dense td,.tbl-wrap table.dense th{padding:8px 10px}
+.mono{font-family:var(--font-mono);font-size:12px}
+.print-only{display:none}
+@media print{.side,.top,.mtop,.mnav,.sim,.no-print{display:none!important}.app{display:block}}
