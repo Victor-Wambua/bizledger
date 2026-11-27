@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freshCode } from './totp.mjs';
 const BASE = process.env.BASE || 'http://localhost:4341';
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'screenshots');
 fs.mkdirSync(out, { recursive: true });
@@ -17,7 +18,9 @@ async function session(vp, scheme, tag, shots) {
   await p.goto(BASE + '/login');
   if (tag.endsWith('light') ) await p.screenshot({ path: path.join(out, `${tag}-login.png`) });
   await p.fill('#email', 'owner@demo.bizledger.test'); await p.fill('#password', 'demo-password-123');
-  await p.click('button:has-text("Sign in")'); await p.waitForURL(/businesses/);
+  await p.click('button:has-text("Sign in")'); await p.waitForURL(/mfa\/challenge/);
+  if (tag.endsWith('light') && vp.width > 800) await p.screenshot({ path: path.join(out, `${tag}-mfa-challenge.png`) });
+  await p.fill('#code', await freshCode('JBSWY3DPEHPK3PXP')); await p.click('button:has-text("Verify")'); await p.waitForURL(/businesses/);
   await p.click('a.biz-card'); await p.waitForURL(/\/b\/\d+/);
   const base = p.url().replace(/\/$/, '');
   for (const [name, fn] of shots(base)) { await fn(p); await p.waitForTimeout(150); await p.screenshot({ path: path.join(out, `${tag}-${name}.png`), fullPage: false }); }
@@ -37,6 +40,7 @@ const desktop = base => [
   ['settings-periods', p => p.goto(base + '/settings/periods')],
   ['settings-audit', p => p.goto(base + '/settings/audit')],
   ['recurring', p => p.goto(base + '/recurring')],
+  ['approvals', p => p.goto(base + '/approvals')],
 ];
 const mobile = base => [
   ['dashboard', p => p.goto(base)],
@@ -47,6 +51,7 @@ const mobile = base => [
   ['transactions', p => p.goto(base + '/transactions')],
   ['capture-sheet', async p => { await p.goto(base); await p.click('nav.mnav .fab'); await p.waitForSelector('#sheet-capture:not(.hide)'); }],
   ['more-sheet', async p => { await p.goto(base); await p.click('nav.mnav button:has-text("More")'); await p.waitForSelector('#sheet-more:not(.hide)'); }],
+  ['approvals', p => p.goto(base + '/approvals')],
   ['assistant', async p => { await p.goto(base + '/assistant'); await p.click('button:has-text("How much cash do I have available?")'); await p.waitForSelector('[data-testid=answer]'); }],
 ];
 await session({ width: 1440, height: 900 }, 'light', 'desktop-light', desktop);

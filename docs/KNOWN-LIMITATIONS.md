@@ -1,9 +1,9 @@
 # Known limitations (honest list)
 - Not production ready; staging/pilot only; no real data should be loaded before legal/privacy review.
-- No TOTP MFA; no password reset/email verification; no email delivery (invitations are copy-link; invoices are not emailed).
+- TOTP MFA exists (mandatory for owners/accountants) but there is no lost-device admin reset, no WebAuthn/SMS; no password reset/email verification; no email delivery (invitations are copy-link; invoices are not emailed).
 - PDF statements unsupported. Import layouts are synthetic and unverified against real banks/M-Pesa; M-Pesa paybill/till portal CSV not covered.
 - No VAT, multi-currency, invoice PDF/branding/numbering settings, credit notes, bank-feed APIs, accounting-software integrations.
-- Categorise: swipe is implemented with touch events but was only tested by mouse/emulation, not on a physical device; the "Z undo" key from the design is not implemented (use the transaction page); no notifications bell; no approver queue page beyond the Reconcile banner.
+- Categorise: swipe is implemented with touch events but was only tested by mouse/emulation, not on a physical device; the "Z undo" key from the design is not implemented (use the transaction page); no notifications bell; the Approvals page lists pending requests but there is no email/push notification to approvers.
 - Reconciliation weights are judgement, untested on real statements; matching considers invoices, expenses (receipts via expenses), duplicates and own-account transfers; cashbook-to-bank matching is via transfer detection only.
 - Search on Postgres would be case-sensitive (LIKE); Postgres/Docker/CI files never executed.
 - Receipt upload: no OCR/auto-fill; the "viewfinder" is the device file/camera picker.

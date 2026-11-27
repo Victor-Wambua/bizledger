@@ -21,4 +21,4 @@ One migration `2026_11_27_000001_create_ledger_tables.php` (portable types, inte
 Deterministic intent -> Eloquent/SQL. Output: sentence, SQL (`toRawSql`), records. Forecasts/advice/hypotheticals refused. Optional `Phraser` interface; default `NullPhraser`; `GuardedPhraser` rejects any output whose numbers differ from the computed sentence. No LLM adapter is bundled and none is called in tests.
 
 ## Not built
-TOTP MFA, PDF statement parsing, email delivery, real accounting-software integrations, VAT. See KNOWN-LIMITATIONS.
+PDF statement parsing, email delivery, real accounting-software integrations, VAT. See KNOWN-LIMITATIONS.

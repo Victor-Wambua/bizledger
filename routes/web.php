@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApprovalsController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
@@ -9,7 +10,6 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ImportController;
-use App\Http\Controllers\ApprovalsController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MfaController;
 use App\Http\Controllers\ReconcileController;

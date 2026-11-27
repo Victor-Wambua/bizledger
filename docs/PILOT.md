@@ -32,7 +32,7 @@ Weekly check-in notes, in-app issue log (email), end interview, screen recording
 | Data protection/privacy breach | L | H | counsel review, minimal data, staging with TLS, no real data before agreement |
 | Users expect bank/M-Pesa live feeds | H | M | set expectations: file import only |
 | Accountants distrust estimates | M | M | explicit assumptions, drill-down to records |
-| No MFA yet | M | H | build TOTP before pilot with real data |
+| Lost authenticator + recovery codes (no self-service reset) | M | M | define an identity-verified manual reset procedure with the founder before pilot; remind users to store recovery codes |
 | Scope creep to VAT/payroll | M | M | out of scope, documented |
 | Founder-only support capacity | M | M | small cohort, response SLAs |
 

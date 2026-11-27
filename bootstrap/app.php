@@ -4,6 +4,7 @@ use App\Exceptions\DomainError;
 use App\Exceptions\ForbiddenAction;
 use App\Exceptions\PeriodLockedException;
 use App\Http\Middleware\AuthenticateApiToken;
+use App\Http\Middleware\RequireMfa;
 use App\Http\Middleware\ResolveBusiness;
 use App\Services\Import\DuplicateFileException;
 use Illuminate\Foundation\Application;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['business' => ResolveBusiness::class, 'api.token' => AuthenticateApiToken::class, 'mfa' => \App\Http\Middleware\RequireMfa::class]);
+        $middleware->alias(['business' => ResolveBusiness::class, 'api.token' => AuthenticateApiToken::class, 'mfa' => RequireMfa::class]);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveBusiness::class);
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

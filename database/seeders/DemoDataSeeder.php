@@ -203,6 +203,14 @@ class DemoDataSeeder extends Seeder
                 $periods->lock($m);
             }
         }
+        // Pending approvals for the demo: a bookkeeper-proposed match and an accountant's reopen request.
+        $cur->set($b, $bk, 'bookkeeper');
+        $part = ReconciliationMatch::whereHas('transaction', fn ($q) => $q->where('description', 'like', '%INV1026%'))->where('state', 'proposed')->orderByDesc('score')->first();
+        if ($part) {
+            $recon->confirm($part);
+        }
+        $cur->set($b, $acc, 'accountant');
+        $periods->requestReopen($months[0], 'Auditor found a missing supplier invoice in this month');
         $cur->clear();
         array_map('unlink', glob("$dir/*"));
         @rmdir($dir);

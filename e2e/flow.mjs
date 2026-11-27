@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freshCode } from './totp.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4341';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -43,7 +44,24 @@ await check('create business with three accounts', async () => {
   await page.fill('#a1n', 'M-Pesa Till'); await page.selectOption('#a1k', 'mobile_money'); await page.fill('#a1o', '18,000');
   await page.fill('#a2n', 'Cash drawer'); await page.selectOption('#a2k', 'cash');
   await page.click('button:has-text("Create business")');
-  await page.waitForURL(/\/b\/\d+/);
+  await page.waitForURL(/security\/mfa\/setup/);   // owners must set up two-step sign-in before using the app
+  expectTrue((await page.locator('main').innerText()).includes('Required for your role'), 'MFA required banner');
+});
+
+let secret, recovery;
+await check('two-step sign-in is mandatory for the owner: enrol with QR + TOTP, get recovery codes', async () => {
+  expectTrue(await page.locator('[data-testid=qr] svg').count() === 1, 'inline SVG QR');
+  secret = (await page.locator('[data-testid=secret]').innerText()).trim();
+  await page.goto(BASE + '/businesses');                       // still blocked until enrolled
+  expectTrue(page.url().includes('/security/mfa/setup'), 'blocked before MFA');
+  await page.fill('#code', '000000'); await page.click('button:has-text("Turn on")');
+  expectTrue((await page.locator('.banner.bad').count()) > 0, 'wrong code refused');
+  await page.fill('#code', await freshCode(secret)); await page.click('button:has-text("Turn on")');
+  await page.waitForSelector('[data-testid=recovery-codes]');
+  recovery = (await page.locator('[data-testid=recovery-codes] li').allInnerTexts()).map(x => x.trim());
+  expectTrue(recovery.length === 8, '8 recovery codes');
+  await page.click('a:has-text("Continue")'); await page.waitForURL(/businesses/);
+  await page.click('a.biz-card'); await page.waitForURL(/\/b\/\d+/);
   bizUrl = page.url().replace(/\/$/, '');
   expectTrue(await page.locator('text=No transactions yet').count() === 1, 'empty state visible');
   return bizUrl;
@@ -221,7 +239,8 @@ const mp = await m.newPage();
 mp.on('console', x => { if (x.type() === 'error') consoleErrors.push('mobile: ' + x.text()); });
 await check('mobile: sign in, bottom tab bar visible, sidebar hidden, no horizontal scroll', async () => {
   await mp.goto(BASE + '/login'); await mp.fill('#email', email); await mp.fill('#password', 'e2e-password-123');
-  await mp.click('button:has-text("Sign in")'); await mp.waitForURL(/businesses/);
+  await mp.click('button:has-text("Sign in")'); await mp.waitForURL(/security\/mfa\/challenge/);
+  await mp.fill('#code', await freshCode(secret)); await mp.click('button:has-text("Verify")'); await mp.waitForURL(/businesses/);
   await mp.goto(bizUrl);
   expectTrue(await mp.locator('nav.mnav').isVisible(), 'tab bar visible');
   expectTrue(!(await mp.locator('aside.side').isVisible()), 'sidebar hidden');
@@ -276,6 +295,33 @@ await check('closing a period blocks further changes in it', async () => {
   expectTrue(await page.locator('button:has-text("Save category")').count() === 0, 'no edit controls in closed period');
   await page.goto(bizUrl + '/settings/audit');
   expectTrue((await page.locator('[data-testid=audit-list]').innerText()).includes('period locked'), 'audited');
+});
+
+await check('approvals queue: a reopen request appears and the owner declines it with a reason (audited)', async () => {
+  await page.goto(bizUrl + '/settings/periods');
+  await page.locator('tr:has-text("November 2026") input[name=reason]').fill('Need to fix a category in November');
+  await page.locator('tr:has-text("November 2026") button:has-text("Request reopen")').click();
+  await page.waitForSelector('.banner.ok');
+  await page.goto(bizUrl + '/approvals');
+  expectTrue((await page.locator('[data-testid=pending-count]').innerText()).trim() === '1', 'one pending');
+  expectTrue((await page.locator('main').innerText()).includes('Reopen 2026-11'), 'request detail');
+  await page.fill('input[name=note]', 'Use a reversal instead'); await page.click('button:has-text("Reject")');
+  await page.waitForSelector('.banner.ok');
+  expectTrue((await page.locator('main').innerText()).includes('Use a reversal instead'), 'decision recorded');
+  await page.goto(bizUrl + '/settings/audit');
+  expectTrue((await page.locator('[data-testid=audit-list]').innerText()).includes('reopen declined'), 'audited');
+});
+await check('recovery code signs in once and only once', async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const q = await c.newPage();
+  for (const [i, expectOk] of [[0, true], [1, false]]) {
+    await q.goto(BASE + '/login'); await q.fill('#email', email); await q.fill('#password', 'e2e-password-123'); await q.click('button:has-text("Sign in")');
+    await q.waitForURL(/mfa\/challenge/);
+    await q.fill('#code', recovery[0]); await q.click('button:has-text("Verify")'); await q.waitForLoadState('networkidle');
+    expectTrue(expectOk === !q.url().includes('challenge'), `recovery use #${i + 1} ok=${expectOk} url=${q.url()}`);
+    await c.clearCookies();
+  }
+  await c.close();
 });
 
 await check('no browser console errors during the whole journey', async () => { expectTrue(consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | ')); });

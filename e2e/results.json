@@ -1,9 +1,9 @@
 {
   "base": "http://localhost:4341",
-  "ran_at": "2026-11-27T08:52:28.425Z",
-  "passed": 25,
+  "ran_at": "2026-11-27T09:04:13.373Z",
+  "passed": 28,
   "failed": 0,
-  "total": 25,
+  "total": 28,
   "consoleErrors": [],
   "results": [
     {
@@ -16,142 +16,160 @@
       "n": 2,
       "name": "create business with three accounts",
       "ok": true,
-      "detail": "http://localhost:4341/b/1"
+      "detail": ""
     },
     {
       "n": 3,
+      "name": "two-step sign-in is mandatory for the owner: enrol with QR + TOTP, get recovery codes",
+      "ok": true,
+      "detail": "http://localhost:4341/b/1"
+    },
+    {
+      "n": 4,
       "name": "import bank statement (debit/credit CSV): 6 new",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 4,
+      "n": 5,
       "name": "import M-Pesa style statement: 8 new",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 5,
+      "n": 6,
       "name": "re-importing the same file is blocked (duplicate prevention)",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 6,
+      "n": 7,
       "name": "overlapping statement: duplicate rows are skipped and listed",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 7,
+      "n": 8,
       "name": "dashboard shows cash position computed from the ledger",
       "ok": true,
       "detail": "KES 300,650.50"
     },
     {
-      "n": 8,
+      "n": 9,
       "name": "review categories: categorise the queue and the rule is learned",
       "ok": true,
       "detail": "13 categorised"
     },
     {
-      "n": 9,
+      "n": 10,
       "name": "reconcile: matching finds the transfer; sweep legs are resolved, nothing is silently altered",
       "ok": true,
       "detail": "matched 0, unmatched 13"
     },
     {
-      "n": 10,
+      "n": 11,
       "name": "create an invoice (draft) and mark it sent",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 11,
+      "n": 12,
       "name": "match the payment: matcher proposes it, approving pays the invoice",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 12,
+      "n": 13,
       "name": "undo the match by reversal (history kept), then re-approve",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 13,
+      "n": 14,
       "name": "report: income & expenses reconcile to the transaction list",
       "ok": true,
       "detail": "income KES 132,400.50, 13 report txns vs 15 listed (transfer legs excluded)"
     },
     {
-      "n": 14,
+      "n": 15,
       "name": "report page has the assumptions card",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 15,
+      "n": 16,
       "name": "assistant answers with query and records; refuses what it cannot answer",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 16,
+      "n": 17,
       "name": "export: CSV download has the filtered rows",
       "ok": true,
       "detail": "bizledger-transactions-20261127.csv"
     },
     {
-      "n": 17,
+      "n": 18,
       "name": "export: Excel and PDF downloads open",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 18,
+      "n": 19,
       "name": "mobile: sign in, bottom tab bar visible, sidebar hidden, no horizontal scroll",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 19,
+      "n": 20,
       "name": "mobile: capture a receipt from the centre tab (bottom sheet) with a photo upload",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 20,
+      "n": 21,
       "name": "mobile: capture sheet validates required fields before submit",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 21,
+      "n": 22,
       "name": "mobile: reconcile list then full-screen detail with back",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 22,
+      "n": 23,
       "name": "mobile: More sheet navigates",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 23,
+      "n": 24,
       "name": "mobile: transactions render as cards (table header hidden)",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 24,
+      "n": 25,
       "name": "closing a period blocks further changes in it",
       "ok": true,
       "detail": ""
     },
     {
-      "n": 25,
+      "n": 26,
+      "name": "approvals queue: a reopen request appears and the owner declines it with a reason (audited)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": 27,
+      "name": "recovery code signs in once and only once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": 28,
       "name": "no browser console errors during the whole journey",
       "ok": true,
       "detail": ""
