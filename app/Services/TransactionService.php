@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\ForbiddenAction;
 use App\Models\Account;
+use App\Models\ApprovalRequest;
 use App\Models\Category;
 use App\Models\PaymentAllocation;
 use App\Models\Transaction;
@@ -98,10 +99,17 @@ class TransactionService
     }
 
     /** Correct = reverse + post replacement with new values (full chain kept). */
-    public function correct(Transaction $t, array $changes, string $reason): Transaction
+    public function correct(Transaction $t, array $changes, string $reason, bool $approved = false): Transaction|ApprovalRequest
     {
         $this->must('transactions.correct');
         $this->requireReason($reason);
+        $delta = abs((int) ($changes['amount_minor'] ?? $t->amount_minor) - $t->amount_minor);
+        if (! $approved && $delta > config('approvals.correction_threshold_minor') && ! $this->cur->can('approvals.decide.correction')) {
+            $req = ApprovalRequest::create(['type' => 'correction', 'payload' => ['transaction_id' => $t->id, 'changes' => $changes], 'reason' => $reason, 'requested_by' => $this->cur->user()->id]);
+            $this->audit->record('correction.approval_requested', $req, null, ['transaction_id' => $t->id, 'delta_minor' => $delta], $reason);
+
+            return $req;
+        }
         $date = $changes['posted_on'] ?? $t->posted_on->toDateString();
         $this->periods->assertOpen($date);
 
@@ -120,6 +128,25 @@ class TransactionService
 
             return $n;
         });
+    }
+
+    /** Owner decides a large-correction request. Approval executes the correction (reversal + replacement). */
+    public function decideCorrection(ApprovalRequest $req, bool $approve, string $note): ApprovalRequest
+    {
+        $this->must('approvals.decide.correction');
+        $this->requireReason($note);
+        if ($req->type !== 'correction' || $req->status !== 'pending') {
+            throw new InvalidArgumentException('Request is not pending.');
+        }
+        DB::transaction(function () use ($req, $approve, $note) {
+            if ($approve) {
+                $this->correct(Transaction::findOrFail($req->payload['transaction_id']), $req->payload['changes'], (string) $req->reason, true);
+            }
+            $req->update(['status' => $approve ? 'approved' : 'declined', 'decided_by' => $this->cur->user()->id, 'decided_at' => now(), 'decision_note' => $note]);
+            $this->audit->record($approve ? 'approval.approved' : 'approval.declined', $req, null, null, $note);
+        });
+
+        return $req;
     }
 
     public function setReconState(Transaction $t, string $state, ?string $reason = null): void

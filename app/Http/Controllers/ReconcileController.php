@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Services\PeriodService;
 use App\Services\Recon\ReconciliationService;
 use App\Services\Recon\Scorer;
+use App\Services\TransactionService;
 use App\Services\TransferDetector;
 use Illuminate\Http\Request;
 
@@ -119,6 +120,8 @@ class ReconcileController extends Controller
         $d = $r->validate(['decision' => 'required|in:approve,decline', 'note' => 'required|string|min:8|max:300']);
         if ($approval->type === 'period_reopen') {
             $periods->decideReopen($approval, $d['decision'] === 'approve', $d['note']);
+        } elseif ($approval->type === 'correction') {
+            app(TransactionService::class)->decideCorrection($approval, $d['decision'] === 'approve', $d['note']);
         } else {
             $svc->decideApproval($approval, $d['decision'] === 'approve', $d['note']);
         }

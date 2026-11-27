@@ -6,7 +6,7 @@ $work = ['import.run', 'transactions.categorise', 'transactions.cash', 'invoices
 $approve = ['reconcile.approve', 'transactions.correct', 'periods.lock', 'periods.reopen.request', 'approvals.decide.match', 'categories.manage'];
 
 return [
-    'owner' => array_merge($read, $work, $approve, ['team.manage', 'periods.reopen.approve', 'business.manage', 'tokens.manage']),
+    'owner' => array_merge($read, $work, $approve, ['team.manage', 'periods.reopen.approve', 'approvals.decide.correction', 'business.manage', 'tokens.manage']),
     'accountant' => array_merge($read, $work, $approve, ['tokens.manage']),
     'bookkeeper' => array_merge(['business.view', 'transactions.view', 'invoices.view', 'expenses.view', 'audit.view'], $work),
     'viewer' => $read,

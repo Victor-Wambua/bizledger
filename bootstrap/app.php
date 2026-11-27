@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['business' => ResolveBusiness::class, 'api.token' => AuthenticateApiToken::class]);
+        $middleware->alias(['business' => ResolveBusiness::class, 'api.token' => AuthenticateApiToken::class, 'mfa' => \App\Http\Middleware\RequireMfa::class]);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveBusiness::class);
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

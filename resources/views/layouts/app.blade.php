@@ -15,11 +15,12 @@
   @if($biz->is_demo)<div class="sim" role="note">Synthetic demonstration data · No real money, accounts or people</div>@endif
 @endisset
 @php
- $nav = [['dashboard','Home','home'],['reconcile','Reconcile','recon'],['categorise','Categorise','tag'],['transactions.index','Transactions','list'],['import','Import','import'],['invoices.index','Invoices','doc'],['expenses.index','Expenses & receipts','receipt'],['reports','Reports','chart'],['assistant','Ask BizLedger','chat'],['settings','Settings & controls','gear']];
- $perm = ['reports'=>'reports.view','assistant'=>'assistant.use','import'=>'import.run','reconcile'=>'transactions.view','categorise'=>'transactions.categorise'];
+ $nav = [['dashboard','Home','home'],['reconcile','Reconcile','recon'],['approvals','Approvals','check'],['categorise','Categorise','tag'],['transactions.index','Transactions','list'],['import','Import','import'],['invoices.index','Invoices','doc'],['expenses.index','Expenses & receipts','receipt'],['reports','Reports','chart'],['assistant','Ask BizLedger','chat'],['settings','Settings & controls','gear']];
+ $perm = ['approvals'=>'reconcile.propose','reports'=>'reports.view','assistant'=>'assistant.use','import'=>'import.run','reconcile'=>'transactions.view','categorise'=>'transactions.categorise'];
  $badges = [];
  if(isset($biz)){
    $badges['reconcile'] = \App\Models\Transaction::whereIn('recon_state',['needs_review'])->whereNull('transfer_group')->count();
+   $badges['approvals'] = \App\Models\ApprovalRequest::where('status','pending')->count();
    $badges['categorise'] = \App\Models\Transaction::whereNull('category_id')->whereNull('transfer_group')->whereNull('reverses_id')->where('kind','!=','reversal')->count();
  }
  $here = fn($r) => request()->routeIs($r) || request()->routeIs(explode('.',$r)[0].'.*');

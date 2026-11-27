@@ -9,7 +9,9 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\ApprovalsController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\MfaController;
 use App\Http\Controllers\ReconcileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
@@ -28,6 +30,16 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/security/mfa', [MfaController::class, 'status'])->name('mfa.status');
+    Route::get('/security/mfa/challenge', [MfaController::class, 'challenge'])->name('mfa.challenge');
+    Route::post('/security/mfa/challenge', [MfaController::class, 'verify'])->middleware('throttle:10,1')->name('mfa.verify');
+    Route::get('/security/mfa/setup', [MfaController::class, 'setup'])->name('mfa.setup');
+    Route::post('/security/mfa/setup', [MfaController::class, 'confirm'])->middleware('throttle:10,1')->name('mfa.confirm');
+    Route::post('/security/mfa/recovery', [MfaController::class, 'regenerate'])->middleware('throttle:10,1')->name('mfa.recovery');
+    Route::post('/security/mfa/disable', [MfaController::class, 'disable'])->middleware('throttle:10,1')->name('mfa.disable');
+});
+
+Route::middleware(['auth', 'mfa'])->group(function () {
     Route::get('/invitations/{token}', [BusinessController::class, 'acceptInvitation'])->name('invitations.accept');
     Route::get('/businesses', [BusinessController::class, 'index'])->name('businesses.index');
     Route::get('/businesses/new', [BusinessController::class, 'create'])->name('businesses.create');
@@ -63,6 +75,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/reconcile/transactions/{transaction}/classify', [ReconcileController::class, 'classify'])->name('reconcile.classify');
         Route::post('/reconcile/transactions/{transaction}/link', [ReconcileController::class, 'link'])->name('reconcile.link');
         Route::post('/reconcile/transactions/{transaction}/transfer', [ReconcileController::class, 'transfer'])->name('reconcile.transfer');
+        Route::get('/approvals', [ApprovalsController::class, 'index'])->name('approvals');
         Route::post('/approvals/{approval}', [ReconcileController::class, 'decide'])->name('approvals.decide');
 
         Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');

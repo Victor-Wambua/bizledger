@@ -20,7 +20,7 @@ beforeEach(function () {
 it('blocks categorising, correcting, reversing and new entries in a closed month', function () {
     $tx = app(TransactionService::class);
     expect(fn () => $tx->categorise($this->old, cat('Rent')))->toThrow(PeriodLockedException::class)
-        ->and(fn () => $tx->correct($this->old, ['amount_minor' => -1], 'valid reason here', null))->toThrow(PeriodLockedException::class)
+        ->and(fn () => $tx->correct($this->old, ['amount_minor' => -1], 'valid reason here'))->toThrow(PeriodLockedException::class)
         ->and(fn () => $tx->recordCash(acct('Cash'), '2026-09-15', 1000, 'Late cash sale'))->toThrow(PeriodLockedException::class)
         ->and(fn () => app(ExpenseService::class)->create('Vendor', '2026-09-20', 1000, cat('Rent')->id))->toThrow(PeriodLockedException::class);
 });

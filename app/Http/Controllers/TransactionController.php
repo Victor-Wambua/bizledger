@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\ApprovalRequest;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Transaction;
@@ -95,6 +96,9 @@ class TransactionController extends Controller
     {
         $d = $r->validate(['reason' => 'required|string|min:8|max:300', 'amount' => 'required|string', 'description' => 'required|string|max:200', 'posted_on' => 'required|date']);
         $new = $svc->correct($transaction, ['amount_minor' => $this->money($d['amount']), 'description' => $d['description'], 'posted_on' => $d['posted_on']], $d['reason']);
+        if ($new instanceof ApprovalRequest) {
+            return redirect()->route('approvals', $business)->with('ok', 'This correction is large, so it was sent to the owner for approval. Nothing has changed yet.');
+        }
 
         return redirect()->route('transactions.show', [$business, $new])->with('ok', 'Corrected: reversal and replacement posted, history preserved.');
     }

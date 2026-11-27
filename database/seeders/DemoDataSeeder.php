@@ -27,6 +27,8 @@ class DemoDataSeeder extends Seeder
 {
     public const PASSWORD = 'demo-password-123';
 
+    public const DEMO_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+
     public function run(?string $today = null): void
     {
         $today ??= now()->toDateString();
@@ -36,6 +38,11 @@ class DemoDataSeeder extends Seeder
         $acc = User::firstOrCreate(['email' => 'accountant@demo.bizledger.test'], ['name' => 'Amos Demo (accountant)', 'password' => self::PASSWORD]);
         $bk = User::firstOrCreate(['email' => 'bookkeeper@demo.bizledger.test'], ['name' => 'Beatrice Demo (bookkeeper)', 'password' => self::PASSWORD]);
         $vw = User::firstOrCreate(['email' => 'viewer@demo.bizledger.test'], ['name' => 'Victor Demo (viewer)', 'password' => self::PASSWORD]);
+
+        // Demo owner and accountant are enrolled with a fixed, public, synthetic TOTP secret (demo only).
+        foreach ([$owner, $acc] as $demoUser) {
+            $demoUser->forceFill(['totp_secret' => self::DEMO_TOTP_SECRET, 'totp_confirmed_at' => now(), 'totp_last_step' => 0])->save();
+        }
 
         $svc = app(BusinessService::class);
         $b = $svc->create($owner, 'Mama Njeri Hardware & Paints (synthetic)', 'retail', 'KES', 1, [
