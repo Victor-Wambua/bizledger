@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: BizLedger API
+  version: 1.0.0
+  description: |
+    Read and write access to ONE business, authenticated by a bearer token created in
+    Settings > API tokens. Money is always an integer in minor units (KES 12.50 = 1250).
+    Tokens carry the creating user's role: a "read" token can never write, and a write token
+    can do no more than its user's role allows. Errors: 401 bad token, 403 not permitted,
+    422 validation / business-rule failure, 423 period closed, 429 rate limited (120/min).
+    This describes a staging/pilot API; it is not a production SLA.
+servers:
+  - url: http://localhost:4341/api/v1
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+    Transaction:
+      type: object
+      properties:
+        id: { type: integer }
+        date: { type: string, format: date }
+        account_id: { type: integer }
+        description: { type: string }
+        reference: { type: string, nullable: true }
+        amount_minor: { type: integer, description: "Signed. Positive = money in." }
+        currency: { type: string }
+        category: { type: string, nullable: true }
+        reconciliation: { type: string, enum: [unmatched, needs_review, matched] }
+        origin: { type: string, description: "Data classification label (user-submitted, synthetic test data, ...)" }
+paths:
+  /business:
+    get:
+      summary: The business this token belongs to
+      responses:
+        "200": { description: OK }
+        "401": { description: Unauthenticated }
+  /accounts:
+    get:
+      summary: Accounts with current balance (opening + all transactions)
+      responses:
+        "200": { description: OK }
+  /transactions:
+    get:
+      summary: List transactions (newest first)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: account, in: query, schema: { type: integer } }
+        - { name: state, in: query, schema: { type: string, enum: [unmatched, needs_review, matched] } }
+        - { name: category, in: query, schema: { type: string }, description: "category id or 'none'" }
+        - { name: month, in: query, schema: { type: string, example: "2026-11" } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: per_page, in: query, schema: { type: integer, maximum: 200 } }
+      responses:
+        "200": { description: "{ data: Transaction[], meta: {page, per_page, total} }" }
+  /transactions/cash:
+    post:
+      summary: Record a cash-book entry (needs a write token and a role that may record cash)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_id, date, amount_minor, description]
+              properties:
+                account_id: { type: integer }
+                date: { type: string, format: date }
+                amount_minor: { type: integer, description: "Signed, non-zero" }
+                description: { type: string, maxLength: 200 }
+      responses:
+        "201": { description: Created }
+        "403": { description: Not permitted }
+        "422": { description: Validation failed }
+        "423": { description: Period closed }
+  /invoices:
+    get:
+      summary: List invoices with outstanding amounts
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Create a draft invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer, issue_date, due_date, items]
+              properties:
+                customer: { type: string }
+                issue_date: { type: string, format: date }
+                due_date: { type: string, format: date }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [description, unit_minor]
+                    properties:
+                      description: { type: string }
+                      quantity: { type: integer, minimum: 1 }
+                      unit_minor: { type: integer, minimum: 1 }
+      responses:
+        "201": { description: Created }
+        "422": { description: Validation failed }
+  /reports/cash-flow:
+    get:
+      summary: Cash flow for a date range (transfers between own accounts excluded from in/out)
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "opening, in, out, transfers_net, closing and a 'reconciles' boolean" }
+  /reports/income-expense:
+    get:
+      summary: Income and expenses by category plus profit estimate (cash basis) with assumptions
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200": { description: OK }
+  /assistant:
+    post:
+      summary: Ask a supported question; returns the figure, the SQL used and the records behind it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, maxLength: 200 }
+      responses:
+        "200": { description: "{ supported, intent, answer, figures_minor, queries, records, note }. Unsupported questions return supported=false and no figures." }

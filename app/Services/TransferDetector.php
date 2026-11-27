@@ -25,17 +25,19 @@ class TransferDetector
     public function detect(?int $batchId = null): int
     {
         $cat = $this->transferCategory();
-        $cols = ['id', 'business_id', 'account_id', 'posted_on', 'amount_minor', 'import_batch_id'];
-        $base = Transaction::whereNull('transfer_group')->where('kind', '!=', 'reversal')->whereNull('reverses_id');
-        $anchors = (clone $base)->when($batchId, fn ($x) => $x->where('import_batch_id', $batchId))->orderBy('posted_on')->orderBy('id')->get($cols);
+        $cols = ['id', 'business_id', 'account_id', 'posted_on', 'amount_minor'];
+        $base = fn () => Transaction::whereNull('transfer_group')->where('kind', '!=', 'reversal')->whereNull('reverses_id')->toBase();
+        // lightweight rows (not models): 10k+ rows must fit in the default PHP memory limit
+        $anchors = $base()->when($batchId, fn ($x) => $x->where('import_batch_id', $batchId))->orderBy('posted_on')->orderBy('id')->get($cols);
         if ($anchors->isEmpty()) {
             return 0;
         }
-        $min = $anchors->min('posted_on')->copy()->subDays(self::WINDOW_DAYS)->toDateString();
-        $max = $anchors->max('posted_on')->copy()->addDays(self::WINDOW_DAYS)->toDateString();
-        $pool = (clone $base)->whereBetween('posted_on', [$min, $max])->orderBy('posted_on')->orderBy('id')->get($cols);
+        $day = 86400;
+        $min = date('Y-m-d', strtotime($anchors->min('posted_on')) - self::WINDOW_DAYS * $day);
+        $max = date('Y-m-d', strtotime($anchors->max('posted_on')) + self::WINDOW_DAYS * $day);
         $bucket = [];
-        foreach ($pool as $p) {
+        foreach ($base()->whereBetween('posted_on', [$min, $max])->orderBy('posted_on')->orderBy('id')->get($cols) as $p) {
+            $p->ts = strtotime($p->posted_on);
             $bucket[$p->amount_minor][] = $p;
         }
         $used = [];
@@ -44,13 +46,14 @@ class TransferDetector
             if (isset($used[$a->id])) {
                 continue;
             }
+            $ts = strtotime($a->posted_on);
             $best = null;
             $bestDiff = PHP_INT_MAX;
             foreach ($bucket[-$a->amount_minor] ?? [] as $c) {
                 if (isset($used[$c->id]) || $c->id === $a->id || $c->account_id === $a->account_id) {
                     continue;
                 }
-                $diff = abs($c->posted_on->diffInDays($a->posted_on));
+                $diff = (int) round(abs($c->ts - $ts) / $day);
                 if ($diff <= self::WINDOW_DAYS && $diff < $bestDiff) {
                     $best = $c;
                     $bestDiff = $diff;
@@ -58,7 +61,7 @@ class TransferDetector
             }
             if ($best) {
                 $used[$a->id] = $used[$best->id] = true;
-                $this->link($a, $best, $cat, false, false);
+                $this->linkRows([(int) $a->id, (int) $best->id], (int) $a->business_id, $cat);
                 $linked++;
             }
         }
@@ -67,6 +70,12 @@ class TransferDetector
         }
 
         return $linked;
+    }
+
+    private function linkRows(array $ids, int $businessId, Category $cat): void
+    {
+        $group = 'tf-'.substr(sha1($ids[0].'-'.$ids[1]), 0, 12);
+        DB::table('transactions')->whereIn('id', $ids)->where('business_id', $businessId)->update(['transfer_group' => $group, 'category_id' => $cat->id, 'category_source' => 'rule', 'recon_state' => 'matched']);
     }
 
     public function link(Transaction $a, Transaction $b, ?Category $cat = null, bool $manual = false, bool $audit = true): string

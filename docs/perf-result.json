@@ -1,10 +1,10 @@
 {
     "rows": 10000,
-    "import_seconds": 0.59,
-    "report_seconds": 0.004,
-    "reconcile_scan_seconds": 0.34,
+    "import_seconds": 0.48,
+    "report_seconds": 0.006,
+    "reconcile_scan_seconds": 0.4,
     "scan_moved_to_review": 0,
     "php": "8.4.20",
     "db": "sqlite",
-    "measured_at": "2026-11-27T08:33:30+00:00"
+    "measured_at": "2026-11-27T08:39:46+00:00"
 }
