@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Every figure is computed from the transactions table (cash basis). Reversals are ordinary
- * negative rows, so they net out without special handling. Transfers between own accounts are
+ * rows that reduce the side (income or expense) of the line they reverse. Transfers between own accounts are
  * excluded from income/expense. Each method returns the transaction count it summed so a
  * test (and the UI) can prove the report reconciles to the ledger.
  */
@@ -40,6 +40,20 @@ class ReportService
             });
     }
 
+    /** Income side: positive normal lines, plus reversals of income (negative). */
+    public function incomeSide(Builder $q): Builder
+    {
+        return $q->where(fn ($w) => $w->where(fn ($x) => $x->where('transactions.kind', '!=', 'reversal')->where('amount_minor', '>', 0))
+            ->orWhere(fn ($x) => $x->where('transactions.kind', 'reversal')->where('amount_minor', '<', 0)));
+    }
+
+    /** Expense side: negative normal lines, plus reversals of expenses (positive). */
+    public function expenseSide(Builder $q): Builder
+    {
+        return $q->where(fn ($w) => $w->where(fn ($x) => $x->where('transactions.kind', '!=', 'reversal')->where('amount_minor', '<', 0))
+            ->orWhere(fn ($x) => $x->where('transactions.kind', 'reversal')->where('amount_minor', '>', 0)));
+    }
+
     public function cashPosition(?string $asOf = null): array
     {
         $accounts = Account::orderBy('id')->get();
@@ -52,8 +66,8 @@ class ReportService
     public function cashFlow(string $from, string $to): array
     {
         $op = $this->operating($from, $to);
-        $in = (int) (clone $op)->where('amount_minor', '>', 0)->sum('amount_minor');
-        $out = (int) (clone $op)->where('amount_minor', '<', 0)->sum('amount_minor');
+        $in = (int) $this->incomeSide(clone $op)->sum('amount_minor');
+        $out = (int) $this->expenseSide(clone $op)->sum('amount_minor');
         $count = (clone $op)->count();
         $all = Transaction::whereBetween('posted_on', [$from, $to]);
         $transfersNet = (int) (clone $all)->where(function ($q) {
@@ -77,8 +91,8 @@ class ReportService
             $op = $this->operating($ws->toDateString(), $we->toDateString());
             $series[] = [
                 'label' => $ws->format('j M'), 'from' => $ws->toDateString(), 'to' => $we->toDateString(),
-                'in_minor' => (int) (clone $op)->where('amount_minor', '>', 0)->sum('amount_minor'),
-                'out_minor' => (int) (clone $op)->where('amount_minor', '<', 0)->sum('amount_minor'),
+                'in_minor' => (int) $this->incomeSide(clone $op)->sum('amount_minor'),
+                'out_minor' => (int) $this->expenseSide(clone $op)->sum('amount_minor'),
                 'closing_minor' => $this->cashPosition(min($we->toDateString(), $end))['total_minor'],
             ];
         }
@@ -90,7 +104,7 @@ class ReportService
     public function incomeExpense(string $from, string $to): array
     {
         $rows = $this->operating($from, $to)->leftJoin('categories', 'categories.id', '=', 'transactions.category_id')
-            ->select(DB::raw("coalesce(categories.name,'Uncategorised') as category"), DB::raw('sum(case when amount_minor > 0 then amount_minor else 0 end) as income'), DB::raw('sum(case when amount_minor < 0 then -amount_minor else 0 end) as expense'), DB::raw('count(*) as n'))
+            ->select(DB::raw("coalesce(categories.name,'Uncategorised') as category"), DB::raw("sum(case when (transactions.kind <> 'reversal' and amount_minor > 0) or (transactions.kind = 'reversal' and amount_minor < 0) then amount_minor else 0 end) as income"), DB::raw("sum(case when (transactions.kind <> 'reversal' and amount_minor < 0) or (transactions.kind = 'reversal' and amount_minor > 0) then -amount_minor else 0 end) as expense"), DB::raw('count(*) as n'))
             ->groupBy(DB::raw("coalesce(categories.name,'Uncategorised')"))->orderBy('category')->get();
         $income = (int) $rows->sum('income');
         $expense = (int) $rows->sum('expense');

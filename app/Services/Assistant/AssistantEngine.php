@@ -108,7 +108,7 @@ class AssistantEngine
 
     private function spend(string $from, string $to, string $label): AssistantAnswer
     {
-        $q = $this->reports->operating($from, $to)->where('amount_minor', '<', 0);
+        $q = $this->reports->expenseSide($this->reports->operating($from, $to));
         $total = -(int) (clone $q)->sum('amount_minor');
 
         return new AssistantAnswer(true, 'spend', 'You spent '.Money::fmt($total)." in {$label}, across ".(clone $q)->count().' payments.', [(clone $q)->select(DB::raw('sum(amount_minor)'))->toRawSql()], $this->rowsOf(clone $q), ['spend' => $total], 'Excludes transfers between your own accounts. Cash basis.', $label);
@@ -116,7 +116,7 @@ class AssistantEngine
 
     private function income(string $from, string $to, string $label): AssistantAnswer
     {
-        $q = $this->reports->operating($from, $to)->where('amount_minor', '>', 0);
+        $q = $this->reports->incomeSide($this->reports->operating($from, $to));
         $total = (int) (clone $q)->sum('amount_minor');
 
         return new AssistantAnswer(true, 'income', 'Money received in '.$label.' was '.Money::fmt($total).' from '.(clone $q)->count().' payments.', [(clone $q)->select(DB::raw('sum(amount_minor)'))->toRawSql()], $this->rowsOf(clone $q), ['income' => $total], 'Cash received, not invoices raised. Excludes transfers between your own accounts.', $label);
@@ -132,7 +132,7 @@ class AssistantEngine
 
     private function largest(string $from, string $to, string $label): AssistantAnswer
     {
-        $q = $this->reports->operating($from, $to)->where('amount_minor', '<', 0)->orderBy('amount_minor')->limit(5);
+        $q = $this->reports->expenseSide($this->reports->operating($from, $to))->where('transactions.kind', '!=', 'reversal')->orderBy('amount_minor')->limit(5);
         $rows = (clone $q)->get(['id', 'posted_on', 'description', 'amount_minor']);
         $top = $rows->first();
         $sentence = $rows->isEmpty() ? "No expenses recorded in {$label}." : 'Your largest expense in '.$label.' was '.Money::fmt(-$top->amount_minor).' ('.$top->description.'). The top '.$rows->count().' are listed below.';
@@ -155,8 +155,8 @@ class AssistantEngine
         foreach (array_slice($up, 0, 5) as $r) {
             $rows[] = ['id' => null, 'date' => $b['from'], 'description' => $r['category'].' (previous '.Money::fmt($r['previous_minor']).')', 'amount_minor' => -$r['expense_minor']];
         }
-        $q1 = $this->reports->operating($from, $to)->where('amount_minor', '<', 0)->select('category_id', DB::raw('sum(amount_minor)'))->groupBy('category_id')->toRawSql();
-        $q2 = $this->reports->operating($b['previous_from'], $b['previous_to'])->where('amount_minor', '<', 0)->select('category_id', DB::raw('sum(amount_minor)'))->groupBy('category_id')->toRawSql();
+        $q1 = $this->reports->expenseSide($this->reports->operating($from, $to))->select('category_id', DB::raw('sum(amount_minor)'))->groupBy('category_id')->toRawSql();
+        $q2 = $this->reports->expenseSide($this->reports->operating($b['previous_from'], $b['previous_to']))->select('category_id', DB::raw('sum(amount_minor)'))->groupBy('category_id')->toRawSql();
 
         return new AssistantAnswer(true, 'increases', $sentence, [$q1, $q2], $rows, array_combine(array_map(fn ($r) => 'increase:'.$r['category'], $up), array_map(fn ($r) => $r['change_minor'], $up)) ?: [], 'Compares the month to date with the same days of the previous month. Categories are as you assigned them.', $label);
     }
