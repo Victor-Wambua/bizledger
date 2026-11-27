@@ -1,0 +1,39 @@
+/* BizLedger design tokens — shared by hifi/, prototype/ and (later) the application. */
+:root{
+  --paper:#F7F3EA; --surface:#FFFFFF; --surface-2:#FBF9F3; --sunken:#EFE9DB;
+  --ink:#14282A; --ink-2:#465A5D; --line:#D9D1BF; --line-strong:#B9AF98;
+  --brand:#0F5C54; --brand-hover:#0B4A43; --on-brand:#FFFFFF; --brand-soft:#DCEBE7; --on-brand-soft:#0B4A43;
+  --rule:#9A5A12; /* "double-rule" ochre: decorative + large text only */
+  --ok:#1B6B3F; --ok-soft:#E1F1E7; --warn:#7A4A00; --warn-soft:#FBEBCB; --bad:#A63622; --bad-soft:#F8E1DB; --info:#2A5A8C; --info-soft:#E1EBF5;
+  --focus:#1D4ED8;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --font-display:Charter,"Iowan Old Style","Noto Serif",Georgia,serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs-xs:.75rem; --fs-sm:.875rem; --fs-md:1rem; --fs-lg:1.25rem; --fs-xl:1.75rem; --fs-hero:2.5rem;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --r-sm:6px; --r-md:10px; --r-lg:16px; --r-pill:999px;
+  --shadow-1:0 1px 0 rgba(20,40,42,.06),0 1px 3px rgba(20,40,42,.08);
+  --shadow-2:0 8px 28px rgba(20,40,42,.16);
+  --chart-in:#0F5C54; --chart-out:#B4572A; --chart-line:#14282A; --chart-grid:#E4DDCB;
+  --tap:44px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E1A1B; --surface:#152527; --surface-2:#122022; --sunken:#0A1314;
+  --ink:#E9F0EE; --ink-2:#A6B8B5; --line:#2A3E40; --line-strong:#40595B;
+  --brand:#5CC2B0; --brand-hover:#7AD0C0; --on-brand:#06201D; --brand-soft:#1B3B38; --on-brand-soft:#BFEDE4;
+  --rule:#E0A253;
+  --ok:#6FD39A; --ok-soft:#173826; --warn:#F0B95E; --warn-soft:#3A2A0C; --bad:#FF9C86; --bad-soft:#42201A; --info:#8FBDEB; --info-soft:#172E46;
+  --focus:#8DB4FF;
+  --shadow-1:0 1px 0 rgba(0,0,0,.4); --shadow-2:0 8px 28px rgba(0,0,0,.5);
+  --chart-in:#5CC2B0; --chart-out:#F09A6B; --chart-line:#E9F0EE; --chart-grid:#2A3E40;
+}}
+:root[data-theme="dark"]{
+  --paper:#0E1A1B; --surface:#152527; --surface-2:#122022; --sunken:#0A1314;
+  --ink:#E9F0EE; --ink-2:#A6B8B5; --line:#2A3E40; --line-strong:#40595B;
+  --brand:#5CC2B0; --brand-hover:#7AD0C0; --on-brand:#06201D; --brand-soft:#1B3B38; --on-brand-soft:#BFEDE4;
+  --rule:#E0A253;
+  --ok:#6FD39A; --ok-soft:#173826; --warn:#F0B95E; --warn-soft:#3A2A0C; --bad:#FF9C86; --bad-soft:#42201A; --info:#8FBDEB; --info-soft:#172E46;
+  --focus:#8DB4FF;
+  --shadow-1:0 1px 0 rgba(0,0,0,.4); --shadow-2:0 8px 28px rgba(0,0,0,.5);
+  --chart-in:#5CC2B0; --chart-out:#F09A6B; --chart-line:#E9F0EE; --chart-grid:#2A3E40;
+}
