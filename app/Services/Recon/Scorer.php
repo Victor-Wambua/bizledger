@@ -68,11 +68,11 @@ class Scorer
         $sim = self::nameSimilarity($customerName, $hay);
         $pts = (int) round($sim * 20);
         $parts[] = self::c('name', $sim >= 0.99 ? "Payer matches customer \"{$customerName}\"" : ($sim > 0 ? 'Payer name partly matches the customer' : 'Payer name does not match the customer'), $pts, 20, $sim >= 0.99 ? 'ok' : ($sim > 0 ? 'warn' : 'bad'), '');
-        $days = $inv->issue_date->diffInDays($t->posted_on, false);
+        $days = (int) $inv->issue_date->diffInDays($t->posted_on, false);
         if ($days < 0) {
             $parts[] = self::c('date', 'Payment is dated before the invoice was issued', 0, 10, 'bad', '');
         } else {
-            $late = $inv->due_date->diffInDays($t->posted_on, false);
+            $late = (int) $inv->due_date->diffInDays($t->posted_on, false);
             $parts[] = $late <= 14 ? self::c('date', $late > 0 ? "Paid {$late} day(s) after the due date" : 'Paid within the due date window', 10, 10, 'ok', '') : self::c('date', "Paid {$late} days after the due date", 4, 10, 'warn', '');
         }
 
@@ -83,7 +83,7 @@ class Scorer
     {
         $parts = [];
         $parts[] = abs($t->amount_minor) === $e->amount_minor ? self::c('amount', 'Amount equals the expense', 40, 40, 'ok', 'Exact match') : self::c('amount', 'Amount differs from the expense', 0, 40, 'bad', '');
-        $d = abs($e->expense_date->diffInDays($t->posted_on, false));
+        $d = (int) abs($e->expense_date->diffInDays($t->posted_on, false));
         $parts[] = $d === 0 ? self::c('date', 'Same date', 20, 20, 'ok', '') : ($d <= 2 ? self::c('date', "{$d} day(s) apart", 15, 20, 'ok', '') : ($d <= 5 ? self::c('date', "{$d} days apart", 8, 20, 'warn', '') : self::c('date', "{$d} days apart", 0, 20, 'bad', '')));
         $sim = self::nameSimilarity($e->vendor, $t->description.' '.$t->counterparty);
         $parts[] = self::c('name', $sim >= 0.99 ? "Vendor \"{$e->vendor}\" appears in the statement text" : ($sim > 0 ? 'Vendor name partly matches' : 'Vendor name not found in the statement text'), (int) round($sim * 30), 30, $sim >= 0.99 ? 'ok' : ($sim > 0 ? 'warn' : 'bad'), '');
@@ -98,7 +98,7 @@ class Scorer
     {
         $parts = [];
         $parts[] = $t->amount_minor === $o->amount_minor ? self::c('amount', 'Identical amount', 40, 40, 'ok', '') : self::c('amount', 'Different amount', 0, 40, 'bad', '');
-        $d = abs($t->posted_on->diffInDays($o->posted_on, false));
+        $d = (int) abs($t->posted_on->diffInDays($o->posted_on, false));
         $parts[] = $d === 0 ? self::c('date', 'Same day', 25, 25, 'warn', '') : self::c('date', "{$d} day(s) apart", 0, 25, 'bad', '');
         $same = Scorer::norm(\App\Services\Categoriser::signature($t->description)) === Scorer::norm(\App\Services\Categoriser::signature($o->description));
         $parts[] = $same ? self::c('name', 'Same payee text', 25, 25, 'warn', '') : self::c('name', 'Different payee text', 0, 25, 'bad', '');

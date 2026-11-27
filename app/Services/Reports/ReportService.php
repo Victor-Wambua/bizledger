@@ -121,7 +121,7 @@ class ReportService
     public function expenseBreakdown(string $from, string $to, ?string $prevFrom = null, ?string $prevTo = null): array
     {
         $cur = collect($this->incomeExpense($from, $to)['categories'])->filter(fn ($c) => $c['expense_minor'] > 0);
-        $days = Carbon::parse($from)->diffInDays($to) + 1;
+        $days = (int) Carbon::parse($from)->diffInDays($to) + 1;
         $pf = $prevFrom ?? Carbon::parse($from)->subDays($days)->toDateString();
         $pt = $prevTo ?? Carbon::parse($from)->subDay()->toDateString();
         $prev = collect($this->incomeExpense($pf, $pt)['categories'])->keyBy('category');
@@ -141,7 +141,7 @@ class ReportService
             if ($out <= 0) {
                 continue;
             }
-            $late = Carbon::parse($i->due_date)->diffInDays($asOf, false);
+            $late = (int) Carbon::parse($i->due_date)->diffInDays($asOf, false);
             $b = $late <= 0 ? 'current' : ($late <= 30 ? '1-30' : ($late <= 60 ? '31-60' : '60+'));
             $buckets[$b] += $out;
             $rows[] = ['invoice' => $i, 'customer' => $i->customer->name, 'number' => $i->number, 'due' => $i->due_date->toDateString(), 'days_late' => max(0, $late), 'total_minor' => $i->total_minor, 'outstanding_minor' => $out, 'bucket' => $b];

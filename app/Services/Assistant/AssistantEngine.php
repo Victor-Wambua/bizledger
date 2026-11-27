@@ -144,7 +144,7 @@ class AssistantEngine
     {
         // Compare with the same span of the previous month (e.g. 1-27 Nov vs 1-27 Oct).
         $pf = Carbon::parse($from)->subMonthNoOverflow()->startOfMonth();
-        $pt = $pf->copy()->addDays(Carbon::parse($to)->diffInDays($from))->min($pf->copy()->endOfMonth());
+        $pt = $pf->copy()->addDays((int) Carbon::parse($from)->diffInDays($to))->min($pf->copy()->endOfMonth());
         $b = $this->reports->expenseBreakdown($from, $to, $pf->toDateString(), $pt->toDateString());
         $up = array_values(array_filter($b['rows'], fn ($r) => $r['change_minor'] > 0));
         usort($up, fn ($a, $c) => $c['change_minor'] <=> $a['change_minor']);
