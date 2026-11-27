@@ -17,6 +17,8 @@ class Transaction extends Model
 
     protected $guarded = [];
 
+    protected $attributes = ['recon_state' => 'unmatched', 'kind' => 'import'];
+
     public const IMMUTABLE = ['account_id', 'posted_on', 'posted_time', 'description', 'reference', 'amount_minor', 'currency', 'kind', 'reverses_id', 'replaces_id', 'fingerprint', 'import_batch_id', 'raw', 'counterparty'];
 
     protected function casts(): array

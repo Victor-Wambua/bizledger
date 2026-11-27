@@ -39,8 +39,14 @@ class ReconciliationService
         $auto = 0;
         $catKinds = \App\Models\Category::pluck('kind', 'id')->all();
         $now = now()->toDateTimeString();
+        $skip = ReconciliationMatch::whereIn('state', ['proposed', 'pending_approval', 'rejected'])->pluck('transaction_id')->flip();
+        // same account + amount + date buckets for duplicate detection (in memory)
+        $buckets = [];
+        foreach (Transaction::whereNull('transfer_group')->where('kind', '!=', 'reversal')->whereNull('reverses_id')->whereDoesntHave('reversal')->get(['id', 'account_id', 'amount_minor', 'posted_on', 'description', 'reference']) as $o) {
+            $buckets[$o->account_id.'|'.$o->amount_minor.'|'.$o->posted_on->toDateString()][] = $o;
+        }
         foreach ($txs as $t) {
-            if (ReconciliationMatch::where('transaction_id', $t->id)->whereIn('state', ['proposed', 'pending_approval', 'rejected'])->exists()) {
+            if (isset($skip[$t->id])) {
                 continue;
             }
             $cands = [];
@@ -62,9 +68,7 @@ class ReconciliationService
                     }
                 }
             }
-            $dup = Transaction::where('account_id', $t->account_id)->where('amount_minor', $t->amount_minor)->where('id', '<', $t->id)->where('posted_on', $t->posted_on->toDateString())
-                ->whereNull('transfer_group')->where('kind', '!=', 'reversal')->whereDoesntHave('reversal')->get();
-            foreach ($dup as $o) {
+            foreach (array_filter($buckets[$t->account_id.'|'.$t->amount_minor.'|'.$t->posted_on->toDateString()] ?? [], fn ($o) => $o->id < $t->id) as $o) {
                 $s = Scorer::duplicate($t, $o);
                 if ($s['score'] >= 70) {
                     $cands[] = ['transaction', $o->id, $s];

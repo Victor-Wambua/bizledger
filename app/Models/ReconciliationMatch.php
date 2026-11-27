@@ -11,6 +11,8 @@ class ReconciliationMatch extends Model
 
     protected $guarded = [];
 
+    protected $attributes = ['state' => 'proposed'];
+
     protected function casts(): array
     {
         return ['breakdown' => 'array', 'decided_at' => 'datetime'];

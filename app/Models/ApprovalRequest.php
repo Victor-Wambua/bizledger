@@ -11,6 +11,8 @@ class ApprovalRequest extends Model
 
     protected $guarded = [];
 
+    protected $attributes = ['status' => 'pending'];
+
     protected function casts(): array
     {
         return ['payload' => 'array', 'decided_at' => 'datetime'];

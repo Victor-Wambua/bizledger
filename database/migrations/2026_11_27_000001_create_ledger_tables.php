@@ -150,6 +150,11 @@ return new class extends Migration
             $t->index(['business_id', 'fingerprint']);
             $t->index(['business_id', 'account_id']);
             $t->index(['business_id', 'recon_state']);
+            $t->index('reverses_id');
+            $t->index('replaces_id');
+            $t->index('transfer_group');
+            $t->index('import_batch_id');
+            $t->index('category_id');
         });
 
         Schema::create('customers', function (Blueprint $t) {
@@ -201,6 +206,8 @@ return new class extends Migration
             $t->text('reason')->nullable();
             $t->foreignId('created_by')->nullable()->constrained('users');
             $t->timestamps();
+            $t->index('transaction_id');
+            $t->index('invoice_id');
         });
 
         Schema::create('expenses', function (Blueprint $t) {
@@ -245,6 +252,7 @@ return new class extends Migration
             $t->text('note')->nullable();
             $t->timestamps();
             $t->index(['business_id', 'transaction_id']);
+            $t->index(['target_type', 'target_id']);
         });
 
         Schema::create('approval_requests', function (Blueprint $t) {

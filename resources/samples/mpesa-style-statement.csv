@@ -1,0 +1,12 @@
+Synthetic M-Pesa style statement (invented data)
+Account: Till (synthetic)
+
+Receipt No.,Completion Time,Details,Transaction Status,Paid In,Withdrawn,Balance
+SYN00001X,2026-11-02 09:14:00,"Customer Payment from 07•• ••• 482 - Wanjiru K.",Completed,3500.00,,21500.00
+SYN00002X,2026-11-02 11:40:00,"Pay Till to ••4402 - Shell fuel (synthetic)",Completed,,1200.00,20300.00
+SYN00003X,2026-11-03 08:15:00,"Pay Bill to 888880 - Prepaid power (synthetic)",Completed,,7800.00,12500.00
+SYN00004X,2026-11-03 15:02:00,"Customer Payment from 07•• ••• 118 - J. Otieno",Completed,32000.00,,44500.00
+SYN00005X,2026-11-04 17:30:00,"Withdraw to bank — sweep",Completed,,55000.00,10500.00
+SYN00006X,2026-11-05 10:20:00,"Airtime / data bundle (synthetic)",Completed,,1000.00,11500.00
+SYN00007X,2026-11-06 13:55:00,"Customer Payment from 07•• ••• 903 - Amina H.",Completed,900.50,,10599.50
+SYN00008X,2026-11-07 12:10:00,"Pay Till to ••7731 - Matatu fare (synthetic)",Completed,,450.00,11049.50

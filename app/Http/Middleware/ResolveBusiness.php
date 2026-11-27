@@ -13,7 +13,10 @@ class ResolveBusiness
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        $business = $user?->businesses()->where('businesses.id', $request->route('business'))->first();
+        if (! $user) {
+            return redirect()->guest(route('login'));
+        }
+        $business = $user->businesses()->where('businesses.id', $request->route('business'))->first();
         abort_unless($business, 404);
         $cur = app(CurrentBusiness::class);
         $cur->set(Business::find($business->id), $user, $business->pivot->role);

@@ -10,4 +10,6 @@ class PeriodLock extends Model
     use BelongsToBusiness, NoDelete;
 
     protected $guarded = [];
+
+    protected $attributes = ['status' => 'closed'];
 }

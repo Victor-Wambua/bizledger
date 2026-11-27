@@ -48,7 +48,7 @@ class StatementFormats
     /** @param array<int,string> $headers */
     public static function detect(array $headers): ?string
     {
-        $h = array_map(fn ($x) => mb_strtolower(trim((string) $x)), $headers);
+        $h = array_map(fn ($x) => trim(preg_replace('/[^a-z0-9 ]/', '', mb_strtolower((string) $x))), $headers);
         $best = null;
         $bestScore = 0;
         foreach (self::PRESETS as $key => $p) {
