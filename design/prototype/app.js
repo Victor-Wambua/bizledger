@@ -108,7 +108,7 @@
     const inN = sum(inMonth(CUR, t => t.amt > 0)), outN = sum(inMonth(CUR, t => t.amt < 0)), rcn = openRecon().length;
     const owed = B.INVOICES.reduce((s, i) => s + outstanding(i), 0), overdue = B.INVOICES.filter(i => invStatus(i) === 'overdue');
     const od = overdue.reduce((s, i) => s + outstanding(i), 0);
-    return `${pageH('Good afternoon, Njeri', 'Fri 27 Nov 2026 ' + demoTag)}
+    return `${pageH('Good afternoon, Njeri', 'Fri 27 Nov 2026 ' + demoTag, `<button class="btn primary" data-act="toast" data-m="Simulated: in the app this opens a one-tap form (amount, what was sold) and records money in on the cash drawer">${ic('plus')} Record a cash sale</button>`)}
 <div class="qa only-m" role="group" aria-label="Quick actions"><button class="btn primary" data-act="capture">${ic('cam')} Capture</button><a class="btn" href="#/reconcile">${ic('recon')} Approve (${rcn})</a><a class="btn" href="#/assistant">${ic('chat')} Ask</a></div>
 <div class="grid gd1">
 <section class="card" aria-labelledby="cp"><h2 id="cp" class="dbl">Cash you have today</h2><div class="hero-fig" style="margin:12px 0 4px">${kes(total)}</div><p class="muted small">Across 3 accounts · from ${live().length} transactions, none altered</p>

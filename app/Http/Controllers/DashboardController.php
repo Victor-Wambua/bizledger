@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\ApprovalRequest;
+use App\Models\Category;
 use App\Models\PeriodLock;
 use App\Models\Transaction;
 use App\Services\MissingInfoDetector;
@@ -22,7 +24,11 @@ class DashboardController extends Controller
         $owed = $rep->outstandingInvoices($today);
         $info = $miss->summary();
 
+        $accounts = Account::orderBy('name')->get();
+
         return view('dashboard', [
+            'accounts' => $accounts, 'cashAccount' => $accounts->firstWhere('kind', 'cash'),
+            'incomeCategories' => Category::where('kind', 'income')->orderBy('name')->get(),
             'has' => $has, 'pos' => $pos, 'mtd' => $mtd, 'owed' => $owed, 'weekly' => $has ? $rep->weekly($today) : [],
             'needs' => [
                 'reconcile' => Transaction::where('recon_state', 'needs_review')->whereNull('transfer_group')->whereNull('reverses_id')->where('kind', '!=', 'reversal')->count(),

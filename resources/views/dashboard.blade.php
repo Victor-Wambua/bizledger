@@ -2,7 +2,8 @@
 @section('title','Home')
 @section('content')
 <div class="page-h"><div class="grow"><h1>Home</h1><p>{{ now()->format('l j F Y') }}</p></div>
- @if($cur->can('import.run'))<a class="btn primary" href="{{ route('import',$biz) }}">Import statement</a>@endif</div>
+ @if($cur->can('transactions.cash'))<button class="btn primary sale-cta" type="button" data-dialog="dlg-sale" data-testid="record-sale"><x-icon name="plus"/>Record a cash sale</button>@endif
+ @if($cur->can('import.run'))<a class="btn" href="{{ route('import',$biz) }}">Import statement</a>@endif</div>
 <div class="qa only-m">
  <button class="btn" type="button" data-open-sheet="capture"><x-icon name="cam"/>Capture</button>
  <a class="btn" href="{{ route('reconcile',$biz) }}"><x-icon name="check"/>Approve @if($needs['reconcile'])({{ $needs['reconcile'] }})@endif</a>
@@ -35,5 +36,19 @@
   @if($needs['open_month'])<div class="task"><span class="grow">No period is closed yet</span><span class="chip info">Info</span>@if($cur->can('periods.lock'))<a class="btn sm" href="{{ route('settings',[$biz,'periods']) }}">Periods</a>@endif</div>@endif
  </div>
 </div>
+@endif
+@if($cur->can('transactions.cash') && $accounts->isNotEmpty())
+<dialog id="dlg-sale" class="sale" aria-labelledby="sale-h"><form method="post" action="{{ route('transactions.cash',$biz) }}" data-validate>@csrf
+ <div class="dh"><h2 id="sale-h">Record a cash sale</h2><button type="button" class="icon-btn" data-close-dialog aria-label="Close"><x-icon name="x"/></button></div>
+ <div class="db">
+  <input type="hidden" name="direction" value="in">
+  <div class="field"><label for="cs-amt">Amount received ({{ $biz->currency }})</label><input id="cs-amt" class="big-amt" name="amount" inputmode="decimal" autocomplete="off" pattern="[0-9][0-9,]*(\.[0-9]{1,2})?" title="Numbers only, for example 1250 or 1,250.50" required placeholder="0.00"></div>
+  <div class="field"><label for="cs-desc">What was sold</label><input id="cs-desc" name="description" value="Cash sale" required maxlength="200" autocomplete="off"></div>
+  @if($cashAccount)<input type="hidden" name="account_id" value="{{ $cashAccount->id }}"><p class="xs muted">Goes into {{ $cashAccount->name }}, dated today. You can categorise it later.</p>
+  @else<div class="field"><label for="cs-acct">Into which account</label><select id="cs-acct" name="account_id">@foreach($accounts as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select></div>@endif
+  <input type="hidden" name="date" value="{{ $today }}">
+  @if($incomeCategories->isNotEmpty())<div class="field"><label for="cs-cat">Category</label><select id="cs-cat" name="category_id"><option value="">Decide later</option>@foreach($incomeCategories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>@endif
+ </div>
+ <div class="df"><button type="button" class="btn" data-close-dialog>Cancel</button><button class="btn primary">Save sale</button></div></form></dialog>
 @endif
 @endsection

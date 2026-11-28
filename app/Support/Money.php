@@ -47,7 +47,7 @@ final class Money
             $s = substr($s, 0, -1);
         }
         if (! preg_match('/^(\d+)(?:\.(\d{1,2}))?$/', $s, $m)) {
-            throw new InvalidArgumentException("Not a valid amount: {$text}");
+            throw new InvalidArgumentException('Not a valid amount. Use numbers only, for example 1250 or 1,250.50.');
         }
         $minor = ((int) $m[1]) * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
 
