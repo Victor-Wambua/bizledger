@@ -12,7 +12,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 @isset($biz)
-  @if($biz->is_demo)<div class="sim" role="note">Synthetic demonstration data · No real money, accounts or people</div>@endif
+  @if($biz->is_demo)<div class="sim" role="region" aria-label="Synthetic data notice">Synthetic demonstration data · No real money, accounts or people</div>@endif
 @endisset
 @php
  $nav = [['dashboard','Home','home'],['reconcile','Reconcile','recon'],['approvals','Approvals','check'],['categorise','Categorise','tag'],['transactions.index','Transactions','list'],['import','Import','import'],['invoices.index','Invoices','doc'],['expenses.index','Expenses & receipts','receipt'],['reports','Reports','chart'],['assistant','Ask BizLedger','chat'],['settings','Settings & controls','gear']];
@@ -47,11 +47,11 @@
    <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><x-icon name="moon"/></button>
    <form method="post" action="{{ route('logout') }}">@csrf<button class="btn sm ghost">Sign out</button></form>
   </header>
-  <div class="mtop">
+  <header class="mtop">
    <a class="brand" href="{{ route('dashboard',$biz) }}" style="padding:0" aria-label="BizLedger home"><img src="{{ asset('logo.svg') }}" alt="" width="30" height="30"></a>
    <a class="biz" href="{{ route('businesses.index') }}" style="text-decoration:none;color:inherit"><b>{{ $biz->name }}</b><span class="xs muted">{{ ucfirst($role) }} · {{ $biz->currency }}</span></a>
    <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><x-icon name="moon"/></button>
-  </div>
+  </header>
   <main id="main" tabindex="-1" class="page">
    @include('partials.flash')
    {{ $slot ?? '' }}

@@ -33,7 +33,7 @@
    <li><b>Recorded</b> · {{ $t->created_at->format('j M Y H:i') }} · {{ $t->origin }}</li>
    @foreach($history->reverse() as $h)<li><b>{{ str_replace(['.','_'],' ',$h->action) }}</b> · {{ $h->created_at->format('j M Y H:i') }} · {{ $h->user?->name ?? 'system' }}@if($h->reason)<br><span class="muted">“{{ $h->reason }}”</span>@endif</li>@endforeach
   </ul>
-  @if($chain->isNotEmpty())<h3 style="margin-top:16px">Related entries</h3>@foreach($chain as $c)<div class="task"><a class="grow" href="{{ route('transactions.show',[$biz,$c]) }}">#{{ $c->id }} {{ $c->description }}</a><x-money :v="$c->amount_minor" :signed="true"/></div>@endforeach @endif
+  @if($chain->isNotEmpty())<h3 aria-level="2" style="margin-top:16px">Related entries</h3>@foreach($chain as $c)<div class="task"><a class="grow" href="{{ route('transactions.show',[$biz,$c]) }}">#{{ $c->id }} {{ $c->description }}</a><x-money :v="$c->amount_minor" :signed="true"/></div>@endforeach @endif
   @if($t->raw)<details style="margin-top:12px"><summary class="small">As imported (source row)</summary><pre class="q">{{ json_encode($t->raw, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre></details>@endif
  </div>
 </div>
