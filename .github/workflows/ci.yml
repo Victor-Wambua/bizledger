@@ -31,3 +31,12 @@ jobs:
       - run: touch database/database.sqlite && php artisan migrate --force
       - run: (php -S localhost:4341 -t public server.php &) && sleep 2
       - run: cd e2e && npm ci && npx playwright install --with-deps chromium && CHROME="$(node -e "console.log(require('playwright').chromium.executablePath())")" node flow.mjs
+      - name: Accessibility, keyboard, print and contrast checks (seeded demo data)
+        run: |
+          php artisan migrate:fresh --seed --seeder=DemoDataSeeder --force
+          cd e2e
+          export CHROME="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          for t in keyboard print contrast axe; do
+            sqlite3 ../database/database.sqlite "update users set totp_last_step=0, mfa_failures=0, mfa_locked_until=null"   # each script signs in; reset TOTP replay guard
+            node $t.mjs
+          done

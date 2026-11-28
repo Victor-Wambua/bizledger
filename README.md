@@ -20,5 +20,6 @@ vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G
 composer audit && npm audit
 cd e2e && npm i && node flow.mjs                 # browser journey (server on :4341, empty DB)
 node e2e/shots.mjs                               # screenshots into docs/screenshots (demo DB)
+cd e2e && node axe.mjs && node keyboard.mjs && node print.mjs && node contrast.mjs   # a11y, keyboard, print, contrast (demo DB; node perf.mjs measures weight/CLS)
 ```
 Docs: `docs/` (ARCHITECTURE, SECURITY, API + openapi.yaml, DEPLOYMENT, IMPORT-FORMATS, ACCOUNTING-ASSUMPTIONS, USER-GUIDE, PILOT, KNOWN-LIMITATIONS, ACCEPTANCE-REPORT). Design package: `design/`.

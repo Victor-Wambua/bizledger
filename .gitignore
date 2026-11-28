@@ -34,3 +34,4 @@ node_modules/
 /tools/node_modules
 /tools/test-results
 /e2e/node_modules
+/e2e/axe-results.json
